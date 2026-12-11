@@ -1,0 +1,17 @@
+'Wallet.Bridge.conv_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Bridge.conv_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Bridge.conv_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Bridge.toExt_conv_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Bridge.conv_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Bridge.conv_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Bridge.conv_b' does not depend on any axioms
+'Wallet.Bridge.convPt_gen' does not depend on any axioms
+'Wallet.Bridge.doubleWith_convPt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Bridge.addWith_convPt_of_curveRel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Bridge.scalarWith_convPt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Bridge.curveRel_chScal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Bridge.toPoint_chScal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Bridge.toPoint_chScal_gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Bridge.valid_of_onCurve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Bridge.verifyStrict_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Bridge.verifyStrict_sound_G' depends on axioms: [propext, Classical.choice, Quot.sound]

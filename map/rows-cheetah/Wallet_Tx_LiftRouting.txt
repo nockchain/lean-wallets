@@ -1,0 +1,3 @@
+'Wallet.Tx.LiftRouting.simulateQ_add_left_congrLift_eq_of_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.LiftRouting.simulateQ_add_left_congrLift_liftM_query_inr' depends on axioms: [propext, Quot.sound]
+'Wallet.Tx.LiftRouting.simulateQ_add_left_congrLift_liftM_query_inl' depends on axioms: [propext, Quot.sound]

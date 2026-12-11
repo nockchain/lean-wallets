@@ -1,0 +1,3 @@
+'Wallet.PQ.OrProb.keygenSwap_probComp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.OrProb.orAlg_euf_cma_probComp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.OrInst.lmsOr_euf_cma'' depends on axioms: [propext, Classical.choice, Quot.sound]

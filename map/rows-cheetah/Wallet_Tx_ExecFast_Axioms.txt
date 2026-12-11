@@ -1,0 +1,8 @@
+'Wallet.Fast.Tip5.hash10_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.ExecFast.Proofs.fast_eq_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.ExecFast.DefsEq.parseTxF_spec' depends on axioms: [propext, Quot.sound]
+'Wallet.Tx.ExecFast.DefsEq.validBF_spec' depends on axioms: [propext, Quot.sound]
+'Wallet.Tx.ExecFast.DefsEq.sigJobsF_spec' depends on axioms: [propext, Quot.sound]
+'Wallet.Tx.ExecFast.Proofs.verifyTxFast2_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.ExecFast.Proofs.verifyTxBytesFast2_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.ExecFast.Proofs.verifyTxBytesFast2_eq_verifyTxBytes' depends on axioms: [propext, Classical.choice, Quot.sound]

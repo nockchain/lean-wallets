@@ -1,0 +1,186 @@
+name	tier	axioms	axioms_module	spec_section
+Wallet.PQ.lmsScheme_correct	kernel	Classical.choice, Quot.sound, propext	Axioms	2.1 LMS / LM-OTS (RFC 8554)
+Wallet.PQ.ots_correct	kernel	Quot.sound, propext	Axioms	2.1 LMS / LM-OTS (RFC 8554)
+Wallet.PQ.lmsVerify_eq_rfc	kernel	Classical.choice, Quot.sound, propext	Axioms	2.1 LMS / LM-OTS (RFC 8554)
+Wallet.PQ.lmsAlg_perfectlyComplete	kernel	Classical.choice, Quot.sound, propext	AxiomsAlg	2.1 LMS / LM-OTS (RFC 8554)
+Wallet.PQ.sizes_table	kernel		Axioms	2.1 LMS / LM-OTS (RFC 8554)
+Wallet.PQ.lms_valid_h5	kernel	propext	Axioms	2.1 LMS / LM-OTS (RFC 8554)
+Wallet.PQ.lms_valid_h10	kernel	propext	Axioms	2.1 LMS / LM-OTS (RFC 8554)
+Wallet.PQ.lms_valid_h15	kernel	propext	Sec_AxiomsStage2	2.1 LMS / LM-OTS (RFC 8554)
+Wallet.PQ.lms_valid_h20	kernel	propext	Sec_AxiomsStage2	2.1 LMS / LM-OTS (RFC 8554)
+Wallet.PQ.lms_valid_h25	kernel	propext	Sec_AxiomsStage2	2.1 LMS / LM-OTS (RFC 8554)
+Wallet.PQ.lmots_valid_w1	kernel	propext	Axioms	2.1 LMS / LM-OTS (RFC 8554)
+Wallet.PQ.lmots_valid_w2	kernel	propext	Axioms	2.1 LMS / LM-OTS (RFC 8554)
+Wallet.PQ.lmots_valid_w4	kernel	propext	Axioms	2.1 LMS / LM-OTS (RFC 8554)
+Wallet.PQ.lmots_valid_w8	kernel	propext	Axioms	2.1 LMS / LM-OTS (RFC 8554)
+Wallet.PQ.LmotsParams.rfcDigits_eq_wotsFullDigits	kernel	Classical.choice, Quot.sound, propext	AxiomsSec	2.1 LMS / LM-OTS (RFC 8554)
+Wallet.PQ.lms_p_le_16	kernel	propext	Sec_AxiomsStage2	3.3 The randomiser C
+Wallet.PQ.lms_p_le_cTag	kernel		Sec_AxiomsPrfC	3.3 The randomiser C
+Wallet.PQ.tip5_typecodes	kernel		AxiomsAlg	Appendix B. Non-proposed variants: LMS over Tip5
+Wallet.PQ.tip5_sizes	kernel		AxiomsAlg	Appendix B. Non-proposed variants: LMS over Tip5
+Wallet.PQ.lmsTip5H5W4_valid	kernel	propext	AxiomsAlg	Appendix B. Non-proposed variants: LMS over Tip5
+Wallet.PQ.lmsTip5H10W4_valid	kernel	propext	AxiomsAlg	Appendix B. Non-proposed variants: LMS over Tip5
+Wallet.PQ.lmotsTip5_w4_valid	kernel	propext	AxiomsSec	Appendix B. Non-proposed variants: LMS over Tip5
+Wallet.PQ.lms_euf_cma	kernel	Classical.choice, Quot.sound, propext	Sec_AxiomsStage2	5.1 LMS EUF-CMA
+Wallet.PQ.lms_euf_cma_residual	kernel	Classical.choice, Quot.sound, propext	AxiomsGames2	5.1 LMS EUF-CMA
+Wallet.PQ.chainPre_sum_le	kernel	Classical.choice, Quot.sound, propext	Sec_AxiomsStage2	5.1 LMS EUF-CMA
+Wallet.PQ.lms_euf_cma_counter	kernel	Classical.choice, Quot.sound, propext	Sec_AxiomsStage2	5.1 LMS EUF-CMA
+Wallet.PQ.lms_euf_cma_wallet	kernel	Classical.choice, Quot.sound, propext	Sec_AxiomsStage2	5.1 LMS EUF-CMA
+Wallet.PQ.lms_euf_cma_residual_counter	kernel	Classical.choice, Quot.sound, propext	AxiomsCor	5.1 LMS EUF-CMA
+Wallet.PQ.lms_euf_cma_residual_wallet	kernel	Classical.choice, Quot.sound, propext	AxiomsCor	5.1 LMS EUF-CMA
+Wallet.PQ.lms_euf_cma_sha256	kernel	Classical.choice, Quot.sound, propext	Sec_AxiomsStage2	5.1 LMS EUF-CMA
+Wallet.PQ.lms_euf_cma_sha256_counter	kernel	Classical.choice, Quot.sound, propext	Sec_AxiomsStage2E2	5.1 LMS EUF-CMA
+Wallet.PQ.lms_euf_cma_sha256_wallet	kernel	Classical.choice, Quot.sound, propext	Sec_AxiomsStage2E2	5.1 LMS EUF-CMA
+Wallet.PQ.counterWrap_leafDistinct	kernel	Classical.choice, Quot.sound, propext	AxiomsState	5.1 LMS EUF-CMA
+Wallet.PQ.walletWrap_leafDistinct	kernel	Classical.choice, Quot.sound, propext	AxiomsStateGame	5.1 LMS EUF-CMA
+Wallet.PQ.lms_euf_cma_cap	kernel	Classical.choice, Quot.sound, propext	AxiomsStateCap	5.1 LMS EUF-CMA
+Wallet.PQ.lms_euf_cma_det_cap	kernel	Classical.choice, Quot.sound, propext	AxiomsStateCap	5.1 LMS EUF-CMA
+Wallet.PQ.lms_euf_cma_det	kernel	Classical.choice, Quot.sound, propext	Sec_AxiomsPrfC	5.1 LMS EUF-CMA
+Wallet.PQ.lms_euf_cma_det_counter	kernel	Classical.choice, Quot.sound, propext	Sec_AxiomsPrfC	5.1 LMS EUF-CMA
+Wallet.PQ.lms_euf_cma_det_wallet	kernel	Classical.choice, Quot.sound, propext	Sec_AxiomsDetWallet	5.1 LMS EUF-CMA
+Wallet.PQ.lms_euf_cma_det_sha256	kernel	Classical.choice, Quot.sound, propext	Sec_AxiomsPrfC	5.1 LMS EUF-CMA
+Wallet.PQ.lms_euf_cma_det_memo	kernel	Classical.choice, Quot.sound, propext	Sec_AxiomsDetWallet	5.1 LMS EUF-CMA
+Wallet.PQ.LmsHash.prfC_bytes	kernel		Sec_AxiomsPrfC	3.3 The randomiser C
+Wallet.PQ.reserved_tag_ne_cTag	kernel	Classical.choice, Quot.sound, propext	Sec_AxiomsPrfC	3.3 The randomiser C
+Wallet.PQ.reserved_tag_cell_ne	kernel	Quot.sound, propext	Sec_AxiomsPrfC	3.3 The randomiser C
+Wallet.PQ.lms_euf_cma_det_memoCounter	kernel	Classical.choice, Quot.sound, propext	Sec_AxiomsMemoCounter	5.1 LMS EUF-CMA
+Wallet.PQ.lms_euf_cma_memoCounter	kernel	Classical.choice, Quot.sound, propext	Sec_AxiomsMemoCounter	5.1 LMS EUF-CMA
+Wallet.PQ.lms_euf_cma_det_memo_counter	kernel	Classical.choice, Quot.sound, propext	Sec_AxiomsMemoCounter	5.1 LMS EUF-CMA
+Wallet.PQ.lms_euf_cma_det_memoCounter_bytes	kernel	Classical.choice, Quot.sound, propext	Sec_AxiomsMemoCounter	5.1 LMS EUF-CMA
+Wallet.PQ.bytesFreshAdvantage_le	kernel	Classical.choice, Quot.sound, propext	Sec_AxiomsMemoCounter	5.1 LMS EUF-CMA
+Wallet.PQ.memoCounterWrap_leafDistinct	kernel	Classical.choice, Quot.sound, propext	Sec_AxiomsMemoCounter	5.1 LMS EUF-CMA
+Wallet.PQ.memoCounterWrap_noLeafConflict	kernel	Classical.choice, Quot.sound, propext	Sec_AxiomsMemoCounter	5.1 LMS EUF-CMA
+Wallet.PQ.rfc_euf_cma	kernel	Classical.choice, Quot.sound, propext	Sec_AxiomsRfcEuf	5.2 RFC 8554 interface statements
+Wallet.PQ.rfc_euf_cma_det	kernel	Classical.choice, Quot.sound, propext	Sec_AxiomsRfcEuf	5.2 RFC 8554 interface statements
+Wallet.PQ.rfc_euf_cma_wallet	kernel	Classical.choice, Quot.sound, propext	Sec_AxiomsRfcEuf	5.2 RFC 8554 interface statements
+Wallet.PQ.rfc_euf_cma_det_wallet	kernel	Classical.choice, Quot.sound, propext	Sec_AxiomsRfcEuf	5.2 RFC 8554 interface statements
+Wallet.PQ.rfc_euf_cma_sha256	kernel	Classical.choice, Quot.sound, propext	Sec_AxiomsRfcEuf	5.2 RFC 8554 interface statements
+Wallet.PQ.rfc_euf_cma_det_sha256	kernel	Classical.choice, Quot.sound, propext	Sec_AxiomsRfcEuf	5.2 RFC 8554 interface statements
+Wallet.PQ.rfc_le_counter	kernel	Classical.choice, Quot.sound, propext	Sec_AxiomsRfcEuf	5.2 RFC 8554 interface statements
+Wallet.PQ.rfcQ_eq_counter	kernel	Classical.choice, Quot.sound, propext	Sec_AxiomsRfcEuf	5.2 RFC 8554 interface statements
+Wallet.PQ.verify_q_lt	kernel	Quot.sound, propext	Sec_AxiomsRfcEuf	2.4 LMS byte encodings and the byte-level verifier
+Wallet.PQ.Or.orAlg_euf_cma	kernel	Classical.choice, Quot.sound, propext	AxiomsOr	5.3 The OR lock in the random-oracle model
+Wallet.PQ.OrProb.orAlg_euf_cma_probComp	kernel	Classical.choice, Quot.sound, propext	AxiomsOrProb	5.3 The OR lock in the random-oracle model
+Wallet.PQ.RomRt.orK_euf_cma_rom	kernel	Classical.choice, Quot.sound, propext	AxiomsOrKey	5.3 The OR lock in the random-oracle model
+Wallet.PQ.RomLift.romLift_adv_eq	kernel	Classical.choice, Quot.sound, propext	AxiomsRomLift	5.3 The OR lock in the random-oracle model
+Wallet.PQ.OrKey.keyedAdvantage_le_unforgeableAdvantage	kernel	Classical.choice, Quot.sound, propext	AxiomsOrKey	5.3 The OR lock in the random-oracle model
+Wallet.PQ.OrSlh.lmsSlhOr_euf_cma'	kernel	Classical.choice, Quot.sound, propext	AxiomsOrSlh	5.3 The OR lock in the random-oracle model
+Wallet.PQ.OrSlh.lmsSlhOr_euf_cma	kernel	Classical.choice, Quot.sound, propext	AxiomsOrSlh	5.3 The OR lock in the random-oracle model
+Wallet.PQ.OrSlh.lmsSlhOr_euf_cma_sha256'	kernel	Classical.choice, Quot.sound, propext	AxiomsOrSlh	5.3 The OR lock in the random-oracle model
+Wallet.PQ.OrSlh.lmsSlhOr_euf_cma_sha256	kernel	Classical.choice, Quot.sound, propext	AxiomsOrSlh	5.3 The OR lock in the random-oracle model
+Wallet.PQ.OrSlhDet.lmsSlhOrDet_euf_cma'	kernel	Classical.choice, Quot.sound, propext	AxiomsOrDeploy	5.3 The OR lock in the random-oracle model
+Wallet.PQ.OrSlhDet.lmsSlhOrDet_euf_cma_sha256'	kernel	Classical.choice, Quot.sound, propext	AxiomsOrDeploy	5.3 The OR lock in the random-oracle model
+Wallet.PQ.OrDeploy.deployedOr_euf_cma	kernel	Classical.choice, Quot.sound, propext	AxiomsOrDeploy	5.3 The OR lock in the random-oracle model
+Wallet.PQ.OrDeploy.deployedOr_euf_cma_det	kernel	Classical.choice, Quot.sound, propext	AxiomsOrDeploy	5.3 The OR lock in the random-oracle model
+Wallet.PQ.OrDeploy.deployed_le_keyed	kernel	Classical.choice, Quot.sound, propext	AxiomsOrDeploy	5.3 The OR lock in the random-oracle model
+Wallet.PQ.OrDeploy.deployedOr_euf_cma_det_sha256	kernel	Classical.choice, Quot.sound, propext	AxiomsOrDeploy	Abstract
+Wallet.PQ.OrSlh.slhSU	kernel	Classical.choice, Quot.sound, propext	AxiomsOrSlh	5.3 The OR lock in the random-oracle model
+Wallet.PQ.OrSlhMa1.ma1PkSeedDist	kernel	Classical.choice, Quot.sound, propext	AxiomsOrSlhMa1	5.3 The OR lock in the random-oracle model
+Wallet.PQ.OrSlhMa1.ma1PkSeedDist_support	kernel	Classical.choice, Quot.sound, propext	AxiomsOrSlhMa1	5.3 The OR lock in the random-oracle model
+Wallet.PQ.OrSlhMa1.deployedOr_euf_cma_det_ma1	kernel	Classical.choice, Quot.sound, propext	AxiomsOrSlhMa1	5.3 The OR lock in the random-oracle model
+Wallet.PQ.Kat.SlhFloor.slhFloor_eq	kernel	Classical.choice, Quot.sound, propext	AxiomsSlhFloor	5.3 The OR lock in the random-oracle model
+Wallet.PQ.OrDeploy.verify_q_lt	kernel	Quot.sound, propext	AxiomsOrDeploy	2.4 LMS byte encodings and the byte-level verifier
+Wallet.PQ.OrMemo.deployedOr_euf_cma_det_memo	kernel	Classical.choice, Quot.sound, propext	AxiomsOrMemo	5.3 The OR lock in the random-oracle model
+Wallet.PQ.OrMemo.deployedOr_euf_cma_memo	kernel	Classical.choice, Quot.sound, propext	AxiomsOrMemo	5.3 The OR lock in the random-oracle model
+Wallet.PQ.OrMemo.lmsSlhOrDet_euf_cma'_memo	kernel	Classical.choice, Quot.sound, propext	AxiomsOrMemo	5.3 The OR lock in the random-oracle model
+Wallet.PQ.OrMemo.lmsSlhOr_euf_cma'_memo	kernel	Classical.choice, Quot.sound, propext	AxiomsOrMemo	5.3 The OR lock in the random-oracle model
+Wallet.PQ.OrMemo.deployedOr_euf_cma_det_memoPol	kernel	Classical.choice, Quot.sound, propext	AxiomsOrMemo	5.3 The OR lock in the random-oracle model
+Wallet.PQ.OrMemo.deployedOr_euf_cma_memoPol	kernel	Classical.choice, Quot.sound, propext	AxiomsOrMemo	5.3 The OR lock in the random-oracle model
+Wallet.PQ.OrMemo.lmsSlhOrDet_euf_cma'_memoPol	kernel	Classical.choice, Quot.sound, propext	AxiomsOrMemo	5.3 The OR lock in the random-oracle model
+Wallet.PQ.OrMemo.lmsSlhOr_euf_cma'_memoPol	kernel	Classical.choice, Quot.sound, propext	AxiomsOrMemo	5.3 The OR lock in the random-oracle model
+Wallet.PQ.OrMemo.orMemoCounterWrap_af	kernel	Quot.sound, propext	AxiomsOrMemo	5.3 The OR lock in the random-oracle model
+Wallet.PQ.OrMemo.orMemoCounterWrapPol_af	kernel	Quot.sound, propext	AxiomsOrMemo	5.3 The OR lock in the random-oracle model
+Wallet.PQ.RomQB.romQueryBound_rightK	kernel	Classical.choice, Quot.sound, propext	AxiomsRomQB	5.3 The OR lock in the random-oracle model
+Wallet.PQ.RomQB.romQueryBound_rightK_lift	kernel	Classical.choice, Quot.sound, propext	AxiomsRomQB	5.3 The OR lock in the random-oracle model
+Wallet.PQ.ABI.verifyBytes_iff	kernel	Classical.choice, Quot.sound, propext	AxiomsByteTie	2.4 LMS byte encodings and the byte-level verifier
+Wallet.PQ.ABI.verifyBytes_iff_decode	kernel	Classical.choice, Quot.sound, propext	AxiomsByteTie	2.4 LMS byte encodings and the byte-level verifier
+Wallet.PQ.ABI.verifyBytes_iff_sha256P	kernel	Classical.choice, Quot.sound, propext	AxiomsByteTieRfc	2.4 LMS byte encodings and the byte-level verifier
+Wallet.PQ.ABI.verifyLmsBytes_iff_sha256P	kernel	Classical.choice, Quot.sound, propext	AxiomsByteTieRfc	2.4 LMS byte encodings and the byte-level verifier
+Wallet.PQ.lmsSha256M32OfTypecodes_rfc	kernel	Quot.sound, propext	AxiomsByteTie	2.4 LMS byte encodings and the byte-level verifier
+Wallet.PQ.lmotsSha256N32OfTypecode_rfc	kernel	Quot.sound, propext	AxiomsByteTie	2.4 LMS byte encodings and the byte-level verifier
+Wallet.PQ.Wire.verifyBytesN_iff	kernel	Classical.choice, Quot.sound, propext	AxiomsByteTie	2.4 LMS byte encodings and the byte-level verifier
+Wallet.PQ.Wire.decodePub_injective	kernel	Classical.choice, Quot.sound, propext	AxiomsByteTie	2.4 LMS byte encodings and the byte-level verifier
+Wallet.PQ.Wire.decodeSig_injective	kernel	Classical.choice, Quot.sound, propext	AxiomsByteTie	2.4 LMS byte encodings and the byte-level verifier
+Wallet.PQ.ABI.decodeLmsPub_canonical	kernel	Classical.choice, Quot.sound, propext	AxiomsByteTie	2.4 LMS byte encodings and the byte-level verifier
+Wallet.PQ.ABI.decodeLmsSig_canonical	kernel	Classical.choice, Quot.sound, propext	AxiomsByteTie	2.4 LMS byte encodings and the byte-level verifier
+Wallet.PQ.ABI.verifyBytes_trailing_sig	kernel	Classical.choice, Quot.sound, propext	AxiomsByteTie	2.4 LMS byte encodings and the byte-level verifier
+Wallet.PQ.ABI.verifyBytes_trailing_pk	kernel	Classical.choice, Quot.sound, propext	AxiomsByteTie	2.4 LMS byte encodings and the byte-level verifier
+Wallet.PQ.ABI.verifyBytes_short_sig	kernel	Classical.choice, Quot.sound, propext	AxiomsByteTie	2.4 LMS byte encodings and the byte-level verifier
+Wallet.PQ.ABI.verifyBytes_wrong_path_length	kernel	Classical.choice, Quot.sound, propext	AxiomsByteTie	2.4 LMS byte encodings and the byte-level verifier
+Wallet.PQ.ABI.verifyBytes_unknown_typecode	kernel	Classical.choice, Quot.sound, propext	AxiomsByteTie	2.4 LMS byte encodings and the byte-level verifier
+Wallet.PQ.ABI.verifyBytes_typecode_mismatch	kernel	Classical.choice, Quot.sound, propext	AxiomsByteTie	2.4 LMS byte encodings and the byte-level verifier
+Wallet.PQ.ABI.verifyBytes_ots_typecode_mismatch	kernel	Classical.choice, Quot.sound, propext	AxiomsByteTie	2.4 LMS byte encodings and the byte-level verifier
+Wallet.PQ.ABI.verifyBytes_lms_typecode_mismatch_w4	kernel	Classical.choice, Quot.sound, propext	AxiomsByteTie	2.4 LMS byte encodings and the byte-level verifier
+Wallet.PQ.ABI.verifyBytes_pk_length	kernel	Classical.choice, Quot.sound, propext	AxiomsByteTie	2.4 LMS byte encodings and the byte-level verifier
+Wallet.PQ.ABI.verifyBytes_sig_length_w4	kernel	Classical.choice, Quot.sound, propext	AxiomsByteTie	2.4 LMS byte encodings and the byte-level verifier
+Wallet.PQ.ABI.verifyBip_iff_sets	kernel	Classical.choice, Quot.sound, propext	AxiomsByteTie	2.2 Parameter whitelist
+Wallet.PQ.ABI.verifyBip_lengths	kernel	Classical.choice, Quot.sound, propext	AxiomsByteTie	2.2 Parameter whitelist
+Wallet.PQ.LmsParams.verify_shape	kernel	Quot.sound, propext	AxiomsByteTie	2.4 LMS byte encodings and the byte-level verifier
+Wallet.PQ.LmsParams.verify_typecode_ne	kernel	Quot.sound, propext	AxiomsByteTie	2.4 LMS byte encodings and the byte-level verifier
+Wallet.PQ.ABI.slhVerifyBytes_iff	kernel	Classical.choice, Quot.sound, propext	AxiomsByteTie	2.3 SLH-DSA-SHA2-128s
+Wallet.PQ.ABI.slhVerifyBytes_iff_verifyPure	kernel	Classical.choice, Quot.sound, propext	AxiomsByteTie	2.3 SLH-DSA-SHA2-128s
+Wallet.PQ.ABI.verifyPure_nil_eq	kernel	Classical.choice, Quot.sound, propext	AxiomsByteTie	2.3 SLH-DSA-SHA2-128s
+Wallet.PQ.ABI.slhVerifyBytes_badPk	kernel	Classical.choice, Quot.sound, propext	ABI_SlhABIAxioms	2.3 SLH-DSA-SHA2-128s
+Wallet.PQ.ABI.slhVerifyBytes_badSig	kernel	Classical.choice, Quot.sound, propext	ABI_SlhABIAxioms	2.3 SLH-DSA-SHA2-128s
+Wallet.PQ.ABI.abiSlhVerify_badLen	kernel	Classical.choice, Quot.sound, propext	ABI_SlhABIAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiSlhVerify_eq	kernel	Classical.choice, Quot.sound, propext	ABI_SlhABIAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiKeygen_eq	kernel	Classical.choice, Quot.sound, propext	ABI_ABIAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiKeygen_bad	kernel	Classical.choice, Quot.sound, propext	ABI_ABIAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiKeygen_badSeed	kernel	Classical.choice, Quot.sound, propext	ABI_ABIAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiLmsSign_eq	kernel	Classical.choice, Quot.sound, propext	ABI_ABIAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiLmsSign_refuse2	kernel	Classical.choice, Quot.sound, propext	ABI_ABIAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiLmsSign_refuse3	kernel	Classical.choice, Quot.sound, propext	ABI_ABIAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiLmsSign_refuse3'	kernel	Classical.choice, Quot.sound, propext	ABI_ABIAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiLmsVerify_eq	kernel	Classical.choice, Quot.sound, propext	ABI_ABIAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiPqkMsg_eq	kernel	Quot.sound, propext	ABI_ABIAxioms	2.5 The signed message
+Wallet.PQ.ABI.abiPqkMsg_noncanon	kernel	Quot.sound, propext	ABI_ABIAxioms	2.5 The signed message
+Wallet.PQ.ABI.abiPqkMsg_bad	kernel	propext	ABI_ABIAxioms	2.5 The signed message
+Wallet.PQ.ABI.abiPqkDigests_eq	kernel	Classical.choice, Quot.sound, propext	ABI_ABIAxioms	2.7 Public-key hashes, lock root and first-name
+Wallet.PQ.Signer.lmsSignDet_eq_alg	kernel	Classical.choice, Quot.sound, propext	Wallet_AxiomsSigner	5.4 Byte-level ties for signing
+Wallet.PQ.Signer.selfVerify_signDet	kernel	Classical.choice, Quot.sound, propext	Wallet_AxiomsSigner	5.4 Byte-level ties for signing
+Wallet.PQ.Signer.lmsKeyOf_seed	kernel	Quot.sound, propext	Wallet_AxiomsSigner	3.1 KDF
+Wallet.PQ.Signer.pqkMsg_length	kernel	Quot.sound, propext	Wallet_AxiomsSigner	2.5 The signed message
+Wallet.PQ.Kdf.tc_lengths	kernel		Wallet_AxiomsKdf	3.1 KDF
+Wallet.PQ.Kdf.lmsSeed_length	kernel	propext	Wallet_AxiomsKdf	3.1 KDF
+Wallet.PQ.Kdf.lmsI_length	kernel	Quot.sound, propext	Wallet_AxiomsKdf	3.1 KDF
+Wallet.PQ.Kdf.slhSkSeed_length	kernel	propext	Wallet_AxiomsKdf	3.1 KDF
+Wallet.PQ.Kdf.slhSkPrf_length	kernel	Quot.sound, propext	Wallet_AxiomsKdf	3.1 KDF
+Wallet.PQ.Kdf.slhPkSeed_length	kernel	Quot.sound, propext	Wallet_AxiomsKdf	3.1 KDF
+Wallet.PQ.Kdf.kdf_msg_length	kernel	propext	Wallet_AxiomsKdf	3.1 KDF
+Wallet.PQ.Kdf.nextUsableIdx_zero	kernel	Quot.sound, propext	Wallet_AxiomsKdf	3.2 Slots and the MA-1 key rule
+Wallet.PQ.Kdf.nextUsableIdx_lt	kernel	Quot.sound, propext	Wallet_AxiomsKdf	3.2 Slots and the MA-1 key rule
+Wallet.PQ.Kdf.nextUsableIdx_usable	kernel	Quot.sound, propext	Wallet_AxiomsKdf	3.2 Slots and the MA-1 key rule
+Wallet.PQ.Kdf.nextUsableIdx_ge	kernel	Classical.choice, Quot.sound, propext	Wallet_AxiomsKdf	3.2 Slots and the MA-1 key rule
+Wallet.Keys.toBE_four_injective	kernel	Classical.choice, Quot.sound, propext	Wallet_AxiomsKdf	3.2 Slots and the MA-1 key rule
+NockchainTx.Tip5Canon.ofList?_isSome_iff	kernel	Quot.sound, propext	AxiomsTip5Canon	2.6 Tip5 digests: the canonical-digest subtype
+Wallet.PQ.Tip5Canon.tip5_hd_canonical	kernel	Classical.choice, Quot.sound, propext	AxiomsTip5Canon	2.6 Tip5 digests: the canonical-digest subtype
+Wallet.PQ.Tip5Canon.card_cdigest	kernel	Classical.choice, Quot.sound, propext	AxiomsTip5Canon	2.6 Tip5 digests: the canonical-digest subtype
+Wallet.PQ.rot_no_sign_after_restore	kernel	propext	AxiomsRotCap	6.2 Model results
+Wallet.PQ.rot_key_leaves_nodup	kernel	Quot.sound, propext	AxiomsRotCap	6.2 Model results
+Wallet.PQ.rotTrace_nonvacuous	kernel	propext	AxiomsRotCap	6.2 Model results
+Wallet.PQ.keycap_reopen_dup	kernel	Quot.sound, propext	AxiomsRotCap	6.2 Model results
+Wallet.PQ.wallet_leaves_nodup	kernel	Quot.sound, propext	AxiomsState	6.2 Model results
+Wallet.PQ.wallet_leaves_nodup_restore	kernel	Quot.sound, propext	AxiomsState	6.2 Model results
+Wallet.PQ.cap_leaves_nodup	kernel	Quot.sound, propext	AxiomsStateCap	6.2 Model results
+Wallet.PQ.cap_released_within	kernel	Quot.sound, propext	AxiomsStateCap	6.2 Model results
+Wallet.PQ.cap_released_not_onChain	kernel	Quot.sound, propext	AxiomsStateCapCor	6.2 Model results
+Wallet.PQ.cap_releasedWithin_form	kernel	Quot.sound, propext	AxiomsStateCapCor	6.2 Model results
+Wallet.PQ.cap_restore_next_fresh	kernel	Quot.sound, propext	AxiomsStateCapCor	6.2 Model results
+Wallet.PQ.cap_restore_zero_sound	kernel	Quot.sound, propext	AxiomsStateCapCor	6.2 Model results
+Wallet.PQ.ChainView.viewHonest_of_noDeepReorg	kernel	Quot.sound, propext	AxiomsChainView	6.2 Model results
+Wallet.PQ.ChainView.cap_leaves_nodup_views	kernel	Quot.sound, propext	AxiomsChainView	6.2 Model results
+Wallet.PQ.RestoreWitness.witness_viewHonest	kernel	Classical.choice, Quot.sound, propext	AxiomsRestoreWitness	6.2 Model results
+Wallet.PQ.RestoreWitness.witness_noDeepReorg	kernel	Classical.choice, Quot.sound, propext	AxiomsRestoreWitness	6.2 Model results
+Wallet.PQ.RestoreWitness.witness_nonempty	kernel	Classical.choice, Quot.sound, propext	AxiomsRestoreWitness	6.2 Model results
+Wallet.PQ.RestoreWitness2.witness2_viewHonest	kernel	Classical.choice, Quot.sound, propext	AxiomsRestoreWitness2	6.2 Model results
+Wallet.PQ.RestoreWitness2.witness2_leaves_nodup	kernel	Classical.choice, Quot.sound, propext	AxiomsRestoreWitness2	6.2 Model results
+Wallet.PQ.key_leaves_nodup	kernel	Quot.sound, propext	AxiomsKeyCap	6.2 Model results
+Wallet.PQ.key_projection	kernel	Quot.sound, propext	AxiomsKeyCap	6.2 Model results
+Wallet.PQ.epochRule_fresh_unseen	kernel	Classical.choice, Quot.sound, propext	AxiomsKeyCap	6.2 Model results
+Wallet.PQ.RestoreWitness3.good_signDeep	kernel	propext	AxiomsKeyCap	6.2 Model results
+Wallet.PQ.RestoreWitness3.good_viewHonest	kernel	Classical.choice, Quot.sound, propext	AxiomsKeyCap	6.2 Model results
+Wallet.PQ.RestoreWitness3.good2_signDeep	kernel	propext	AxiomsKeyCap	6.2 Model results
+Wallet.PQ.RestoreWitness3.good2_viewHonest	kernel	Classical.choice, Quot.sound, propext	AxiomsKeyCap	6.2 Model results
+Wallet.PQ.RestoreWitness3.badPick_not_fresh	kernel	propext	AxiomsKeyCap	6.2 Model results
+Wallet.PQ.RestoreWitness3.x1_signDeep	kernel	propext	AxiomsKeyCap	6.2 Model results
+Wallet.PQ.RestoreWitness3.x1_viewHonest	kernel	Classical.choice, Quot.sound, propext	AxiomsKeyCap	6.2 Model results

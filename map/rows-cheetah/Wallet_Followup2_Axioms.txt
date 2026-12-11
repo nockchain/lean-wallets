@@ -1,0 +1,8 @@
+'Wallet.Followup2.ofScalar_limbs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Followup2.rep32_ofScalar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Followup2.skOf_ofScalar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Followup2.nonce_preimage_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Followup2.nonce_preimage_tie_bridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Followup2.sign_preimage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Followup2.chScal_ne_inf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Followup2.nonce_preimage_tie_bridge'' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,4 @@
+'Wallet.PQ.foo_eq' depends on axioms: [propext]
+'Wallet.PQ.baz_sound' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.someDef' does not depend on any axioms
+'Wallet.PQ.Or.foo_eq' depends on axioms: [propext]

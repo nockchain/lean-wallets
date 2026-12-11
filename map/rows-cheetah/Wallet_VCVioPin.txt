@@ -1,0 +1,1 @@
+'Schnorr.signature_euf_cma' depends on axioms: [propext, Classical.choice, Quot.sound]

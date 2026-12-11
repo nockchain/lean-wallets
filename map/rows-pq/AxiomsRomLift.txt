@@ -1,0 +1,8 @@
+'Wallet.PQ.RomLift.roAdvImpl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.RomLift.liftRom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.RomLift.simRo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.RomLift.signingOracle_run_rom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.RomLift.run_romImpl_runWithSigningOracle_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.RomLift.runWithSigningOracle_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.RomLift.romLift_experiment_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.RomLift.romLift_adv_eq' depends on axioms: [propext, Classical.choice, Quot.sound]

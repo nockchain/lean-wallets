@@ -1,0 +1,32 @@
+pq-wallet-lean (hash-based (post-quantum class) wallet signature proofs, Lean)
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This repository includes code from Nock Pure (nock-pure-lean):
+  NOTICE of the source: "Nock Pure (nock-pure-lean). Copyright contributors to this formalization.
+  Licensed under the Apache License, Version 2.0."
+Included paths: NockchainTx/{CanonicalDefs,CurrentV1Defs,LegacyV0Defs,Tip5Defs,Tip5TxDefs}.lean, Nock/{Jam,Tree}.lean.
+The Nock/ files are byte-identical to the source commit.
+NockchainTx/{Tip5Canon,Tip5CanonKat,Tip5CanonV1}.lean are new files, not part of Nock Pure.
+
+It depends on VCVio (https://github.com/Verified-zkEVM/VCVio, commit aae1c9cb,
+Apache-2.0) as a Lake package and copies no VCVio code. VCVio's own modules are imported, among them its SHA-2
+implementations, its Merkle tree, its formal SLH-DSA (FIPS 205) development and its HashSig namespace.
+
+Wallet/Tip5.lean is a Lean port of the Tip5 code of the Nockchain nockchain-math crate:
+  source:  https://github.com/zorp-corp/nockchain, crates/nockchain-math/src/tip5/{mod,hash}.rs
+  commit:  c413814608fc3304f276977864d18059b27f3cdb
+  copyright: Copyright (c) 2025 Zorp Corp
+  license: MIT OR Apache-2.0 (used here under Apache-2.0)
+The port (Rust to Lean) is by contributors to this formalization; the file header says what changed.
+
+Mathlib and other Lake dependencies retain their own licenses.
+
+Modification notice (Apache-2.0 section 4(b)): the vendored NockchainTx/{CurrentV1,LegacyV0,Tip5,Canonical,Tip5Tx}.lean
+were each split into a Mathlib-free definitions module (`<Name>Defs.lean`) and the original file, which keeps every theorem and
+imports it. Only the definitions modules are included here. No definition or theorem statement was changed; the only textual change
+inside a definition is that `private` was dropped from helper defs that the proof module also uses.
+The code was also ported from Lean/Mathlib v4.31 to v4.35: proof scripts were edited in NockchainTx/CurrentV1Defs.lean, and in
+NockchainTx/CanonicalDefs.lean the binders of `hMapPayload?` were made explicit, `{κ υ : Type u_1}` (the universe the auto-bound
+variables forced). Non-semantic doc-comment cleanup for standalone distribution was also applied to
+NockchainTx/CurrentV1Defs.lean without changing any code or line count. Each definitions module carries a "Split from" line,
+and CanonicalDefs.lean and CurrentV1Defs.lean also carry a "Modified from the original" line.

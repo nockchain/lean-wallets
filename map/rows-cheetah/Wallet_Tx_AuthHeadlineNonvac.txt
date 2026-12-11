@@ -1,0 +1,5 @@
+'Wallet.Tx.Auth.nonvac_hforge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.Auth.nonvac_hquery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.Auth.nonvac_hQ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.Auth.nonvac_hD' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.Auth.headline_nonvacuous' depends on axioms: [propext, Classical.choice, Quot.sound]

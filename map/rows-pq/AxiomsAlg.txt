@@ -1,0 +1,16 @@
+'Wallet.PQ.Tip5Pack.beVal_injective7' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.Tip5Pack.limb7_injective' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.Tip5Pack.pack7_injective_aux' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.Tip5Pack.pack7Len_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.Tip5Pack.absorbFuel_length' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.hashVarlen_length' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.digestBytes_length' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.tip5Hash' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.lmsTip5H5W4_valid' depends on axioms: [propext]
+'Wallet.PQ.lmsTip5H10W4_valid' depends on axioms: [propext]
+'Wallet.PQ.tip5_typecodes' does not depend on any axioms
+'Wallet.PQ.tip5_sizes' does not depend on any axioms
+'Wallet.PQ.lmsAlg_sign_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.lmsAlg_verify_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.lmsAlg_keygen_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.lmsAlg_perfectlyComplete' depends on axioms: [propext, Classical.choice, Quot.sound]

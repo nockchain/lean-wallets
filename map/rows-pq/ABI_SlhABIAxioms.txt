@@ -1,0 +1,6 @@
+'Wallet.PQ.ABI.abiSlhVerify_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.ABI.slhVerifyBytes_badPk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.ABI.slhVerifyBytes_badSig' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.ABI.abiSlhVerify_badLen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.ABI.slhVerifyBytes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.ABI.abiSlhVerify' depends on axioms: [propext, Classical.choice, Quot.sound]

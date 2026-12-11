@@ -1,0 +1,6 @@
+'Wallet.Torsion.card_point_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Torsion.two_card_lt_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Torsion.nTorsion_mem_zmultiples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Torsion.nTorsion_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Torsion.verifyStrict_pk_mem_G' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Torsion.verifyStrict_sound_G''' depends on axioms: [propext, Classical.choice, Quot.sound]

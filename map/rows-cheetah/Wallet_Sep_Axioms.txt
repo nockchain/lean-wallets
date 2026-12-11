@@ -1,0 +1,12 @@
+'Wallet.Sep.le_prEvent_isSome_contextForkSep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Sep.replayForkingBoundSep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Sep.nma_to_hard_relation_bound_sep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Sep.euf_cma_bound_sep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Sep.euf_cma_bound_sep_id' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SigmaProtocol.speciallySoundSep_id_iff' does not depend on any axioms
+'Wallet.Sep.cmaReductionSep_id' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Sep.euf_cma_bound_sep_id_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Sep.SchnorrSep.restrictedSigma_speciallySoundSep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Sep.SchnorrSep.restrictedSigma_hvzk_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Sep.SchnorrSep.restrictedSigma_simCommitPredictability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Sep.SchnorrSep.schnorr_trunc_euf_cma' depends on axioms: [propext, Classical.choice, Quot.sound]

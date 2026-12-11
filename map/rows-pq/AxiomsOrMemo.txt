@@ -1,0 +1,18 @@
+'Wallet.PQ.OrMemo.MemoPolicy' does not depend on any axioms
+'Wallet.PQ.OrMemo.fullMemo' does not depend on any axioms
+'Wallet.PQ.OrMemo.noMemo' does not depend on any axioms
+'Wallet.PQ.OrMemo.OrCounterAdv' does not depend on any axioms
+'Wallet.PQ.OrMemo.orMemoStep' depends on axioms: [propext]
+'Wallet.PQ.OrMemo.orMemoImpl' depends on axioms: [propext]
+'Wallet.PQ.OrMemo.orMemoCounterWrapPol' depends on axioms: [propext]
+'Wallet.PQ.OrMemo.orMemoCounterWrap' depends on axioms: [propext]
+'Wallet.PQ.OrMemo.orMemoCounterWrapPol_af' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.OrMemo.orMemoCounterWrap_af' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.OrMemo.deployedOr_euf_cma_det_memo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.OrMemo.deployedOr_euf_cma_memo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.OrMemo.lmsSlhOrDet_euf_cma'_memo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.OrMemo.lmsSlhOr_euf_cma'_memo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.OrMemo.deployedOr_euf_cma_det_memoPol' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.OrMemo.deployedOr_euf_cma_memoPol' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.OrMemo.lmsSlhOrDet_euf_cma'_memoPol' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.OrMemo.lmsSlhOr_euf_cma'_memoPol' depends on axioms: [propext, Classical.choice, Quot.sound]

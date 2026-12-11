@@ -1,0 +1,6 @@
+'Wallet.PQ.walletImpl' depends on axioms: [propext]
+'Wallet.PQ.counterImpl_eq_walletImpl_sign' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.runFrom_replicate_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.issuedLeaves_replicate_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.walletWrap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.walletWrap_leafDistinct' depends on axioms: [propext, Classical.choice, Quot.sound]

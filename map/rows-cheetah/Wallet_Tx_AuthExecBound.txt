@@ -1,0 +1,3 @@
+'Wallet.Tx.Auth.verify_le_wire' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.Auth.rwso_RO_eq_stdDet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.Auth.exec_le_stdDet' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,4 @@
+name	tier	axioms	axioms_module	spec_section
+Wallet.PQ.foo_eq	kernel	propext	AxA	1. Claims
+Wallet.PQ.baz_sound	kernel	propext, Quot.sound	AxA	1. Claims
+Wallet.PQ.Or.foo_eq	kernel	propext	AxA	1. Claims

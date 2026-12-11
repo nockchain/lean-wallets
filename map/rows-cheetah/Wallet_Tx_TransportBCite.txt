@@ -1,0 +1,3 @@
+'SignatureAlg.Wire.unforgeableAdvantage_le_dom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignatureAlg.Wire.prEvent_unforgeableExperiment_le_dom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.Auth.cheetahWire_le_reduceU' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,8 @@
+'Wallet.Tx.Bytes.parseNoun_ok' depends on axioms: [propext]
+'Wallet.Tx.Bytes.parseNoun_inj' depends on axioms: [propext]
+'Wallet.Tx.Bytes.parseTxN_inj' depends on axioms: [propext, Quot.sound]
+'Wallet.Tx.Bytes.parseTx_inj' depends on axioms: [propext, Quot.sound]
+'Wallet.Tx.Bytes.parseTx_jam' depends on axioms: [propext, Quot.sound]
+'Wallet.Tx.Bytes.decodeCase_parse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.Bytes.verifyTxBytes_spec' depends on axioms: [propext, Quot.sound]
+'Wallet.Tx.Bytes.verifyTxBytes_sound' depends on axioms: [propext, Classical.choice, Quot.sound]

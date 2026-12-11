@@ -1,0 +1,2 @@
+'Wallet.PQ.lms_euf_cma_sha256_counter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.lms_euf_cma_sha256_wallet' depends on axioms: [propext, Classical.choice, Quot.sound]

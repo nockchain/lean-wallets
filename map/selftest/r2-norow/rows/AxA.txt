@@ -1,0 +1,2 @@
+'Wallet.PQ.foo_eq' depends on axioms: [propext]
+'Wallet.PQ.someDef' does not depend on any axioms

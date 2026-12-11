@@ -1,0 +1,4 @@
+'Wallet.Cheetah.Schnorr.verifyStrictWith_eq_map' depends on axioms: [propext, Quot.sound]
+'Wallet.Cheetah.Schnorr.verifyStrict_eq_digest' depends on axioms: [propext, Quot.sound]
+'Wallet.Cheetah.Schnorr.verifyStrictDigest_eq_curve_and_chal' depends on axioms: [propext, Quot.sound]
+'Wallet.Cheetah.Schnorr.verifyStrictCurve_of_digest' depends on axioms: [propext, Quot.sound]

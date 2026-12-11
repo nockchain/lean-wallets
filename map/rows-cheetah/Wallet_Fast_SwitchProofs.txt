@@ -1,0 +1,4 @@
+'Wallet.Fast.SwitchProofs.verifyBytesFast_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Fast.SwitchProofs.strictJobFast_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Fast.SwitchProofs.verifyTxFast_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Fast.SwitchProofs.verifyTxBytesFast_eq' depends on axioms: [propext, Classical.choice, Quot.sound]

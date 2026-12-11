@@ -1,0 +1,30 @@
+import Wallet.PQ.Wallet.Kdf
+open Wallet.PQ.Kdf
+#print axioms pqRoot
+#print axioms kdfOut
+#print axioms ma1Reject
+#print axioms ma1RejectW
+#print axioms slotUsable
+#print axioms nextUsableIdx
+#print axioms tc_lengths
+#print axioms lmsSeed_length
+#print axioms lmsI_length
+#print axioms slhSkSeed_length
+#print axioms slhSkPrf_length
+#print axioms slhPkSeed_length
+#print axioms kdf_msg_length
+#print axioms nextUsableIdx_zero
+#print axioms tagBitcoin
+#print axioms tagNockchain
+#print axioms tcLmsH5W4
+#print axioms tcLmsH10W4
+#print axioms tcSlh128s
+#print axioms lmsSeed
+#print axioms lmsI
+#print axioms slhSkSeed
+#print axioms slhSkPrf
+#print axioms slhPkSeed
+#print axioms nextUsableIdx_lt
+#print axioms nextUsableIdx_usable
+#print axioms nextUsableIdx_ge
+#print axioms Wallet.Keys.toBE_four_injective

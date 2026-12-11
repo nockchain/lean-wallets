@@ -1,0 +1,10 @@
+'Wallet.Tx.Auth.canon_msg₁' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.Auth.msg₀_ne_msg₁' does not depend on any axioms
+'Wallet.Tx.Auth.nonvacSign_single_main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.Auth.nonvacSign_redMain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.Auth.nonvacSign_hforge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.Auth.nonvacSign_hquery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.Auth.nonvacSign_hQ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.Auth.nonvacSign_hD' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.Auth.nonvacSign_uses_signing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.Auth.headline_nonvacuous_sign' depends on axioms: [propext, Classical.choice, Quot.sound]

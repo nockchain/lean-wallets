@@ -1,0 +1,1 @@
+'Wallet.Tx.Auth.prEvent_bind_drop_snd' depends on axioms: [propext, Classical.choice, Quot.sound]

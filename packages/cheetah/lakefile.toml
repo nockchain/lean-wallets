@@ -1,0 +1,48 @@
+name = "cheetah_wallet_lean"
+defaultTargets = ["CheetahWallet", "CheetahWalletAxioms", "Nock", "NockchainTx", "Wallet"]
+license = "Apache-2.0"
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "VCVio"
+git = "https://github.com/Verified-zkEVM/VCVio"
+rev = "aae1c9cbd6c00311091d691b74f2d0032d76d9bd"
+
+# Root libraries: CheetahWallet imports every module of the package, CheetahWalletAxioms every axioms module.
+[[lean_lib]]
+name = "CheetahWallet"
+roots = ["CheetahWallet"]
+
+[[lean_lib]]
+name = "CheetahWalletAxioms"
+roots = ["CheetahWalletAxioms"]
+
+[[lean_exe]]
+name = "wallet-verify"
+root = "Wallet.Bytes.Main"
+
+[[lean_exe]]
+name = "wallet-verify-tx"
+root = "Wallet.Tx.ExecFast.Main"
+
+[[lean_lib]]
+name = "Wallet"
+roots = ["Wallet"]
+globs = ["Wallet", "Wallet.+"]
+
+# Vendored from Nock Pure (see NOTICE). Warnings are errors, as upstream, so `sorry` fails the build.
+[[lean_lib]]
+name = "Nock"
+roots = ["Nock.Jam"]
+globs = ["Nock.+"]
+leanOptions = {warningAsError = true, autoImplicit = true}
+moreLeanArgs = ["-Dweak.linter.deprecated=false", "-Dweak.linter.unusedSimpArgs=false"]
+
+[[lean_lib]]
+name = "NockchainTx"
+roots = ["NockchainTx.Tip5Defs"]
+globs = ["NockchainTx.+"]
+leanOptions = {warningAsError = true, autoImplicit = true}
+moreLeanArgs = ["-Dweak.linter.deprecated=false", "-Dweak.linter.unusedSimpArgs=false"]

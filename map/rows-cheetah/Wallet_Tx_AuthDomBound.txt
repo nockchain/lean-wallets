@@ -1,0 +1,3 @@
+'Wallet.Tx.Auth.stdDet_le_wire' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.Auth.wire_le_detRun' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.Auth.stdDet_le_detRun' depends on axioms: [propext, Classical.choice, Quot.sound]

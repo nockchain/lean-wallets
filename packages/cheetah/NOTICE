@@ -1,0 +1,43 @@
+cheetah-wallet-lean (Nockchain-compatible wallet verifier proofs, Lean)
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This repository includes code from Nock Pure (nock-pure-lean):
+  NOTICE of the source: "Nock Pure (nock-pure-lean). Copyright contributors to this formalization.
+  Licensed under the Apache License, Version 2.0."
+Included paths: NockchainTx/, Nock/{Jam,JamRoundtrip,ModularEval,Reference,Tree}.lean.
+Every included file that was changed carries a "Modified from the original" header line saying what changed.
+The Nock/ files are byte-identical to the source commit. NockchainTx/ files not named in the modification notice below
+are also byte-identical to it.
+
+It also adapts code from VCVio (https://github.com/Verified-zkEVM/VCVio, commit aae1c9cb,
+Apache-2.0). The files that contain adapted VCVio code are
+  Wallet/Sep/ReplayForkSep.lean, Wallet/Sep/ForkSep.lean, Wallet/Sep/SecuritySep.lean,
+  Wallet/Sep/SchnorrSep.lean, Wallet/Sep/UpstreamEq.lean, Wallet/Refine/KeyPrefix.lean;
+each carries a header naming the upstream file, its copyright notice, and what was modified, and marks each
+adapted declaration with an "adapted from VCVio" comment.
+
+Wallet/Tip5.lean is a Lean port of the Tip5 code of the Nockchain nockchain-math crate:
+  source:  https://github.com/zorp-corp/nockchain, crates/nockchain-math/src/tip5/{mod,hash}.rs
+  commit:  c413814608fc3304f276977864d18059b27f3cdb
+  copyright: Copyright (c) 2025 Zorp Corp
+  license: MIT OR Apache-2.0 (used here under Apache-2.0)
+The port (Rust to Lean) is by contributors to this formalization; the file header says what changed.
+
+Mathlib and other Lake dependencies retain their own licenses.
+
+Modification notice (Apache-2.0 section 4(b)): the vendored NockchainTx files were modified as follows.
+  1. Split. NockchainTx/{CurrentV1,LegacyV0,Tip5,Canonical,Tip5Tx,Cheetah,NoteHashBinding,MixedNoteHashBinding,
+     SpendBinding}.lean were each split into a Mathlib-free definitions module (`<Name>Defs.lean`) and the original
+     file, which keeps every theorem and imports it. No definition or theorem statement was changed; the only textual
+     change inside a definition is that `private` was dropped from helper defs that the proof module also uses.
+  2. Port. The code was ported from Lean/Mathlib v4.31 to v4.35: proof scripts were edited in
+     NockchainTx/{BridgeWithdrawalSigning,Canonical,CanonicalNoteRetention,CheetahCoordinates,CheetahField,
+     CurrentV1}.lean, in the definitions module CurrentV1Defs.lean, and in the definitions module CanonicalDefs.lean,
+     where the binders of `hMapPayload?` were made explicit, `{κ υ : Type u_1}`, the universe the auto-bound
+     variables forced.
+  3. Standalone comment cleanup. Non-semantic header/doc-comment references to non-bundled internal artifacts were
+     removed from NockchainTx/{BridgeCredit,BridgeWithdrawal,BridgeWithdrawalSigning,CurrentV1Defs,SpendBinding}.lean
+     with all definitions, theorem statements, proofs, and line counts preserved.
+Each changed file from steps 1–2 carries a "Modified from the original" header line; the `*Defs.lean` modules carry a
+"Split from" line.
+Wallet/Tx/{Sem,Valid,VerifyTx,Witness}.lean were split the same way (executable defs in Wallet/Tx/Exec/).

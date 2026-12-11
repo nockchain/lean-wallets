@@ -1,0 +1,3 @@
+'Wallet.PQ.OrSlhMa1.ma1PkSeedDist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.OrSlhMa1.ma1PkSeedDist_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.OrSlhMa1.deployedOr_euf_cma_det_ma1' depends on axioms: [propext, Classical.choice, Quot.sound]

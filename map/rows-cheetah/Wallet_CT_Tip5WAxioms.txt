@@ -1,0 +1,4 @@
+'Wallet.CT.Tip5.ctHashW_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.CT.Tip5.ctHashW_list' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.CT.Tip5.padW_map' depends on axioms: [propext]
+'Wallet.CT.Tip5.montifyW_eq' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,7 @@
+'Wallet.PQ.rot_no_sign_after_restore' depends on axioms: [propext]
+'Wallet.PQ.rot_key_leaves_nodup' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.rinv_step' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.rinv_run' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.rotTrace_issued' depends on axioms: [propext]
+'Wallet.PQ.rotTrace_nonvacuous' depends on axioms: [propext]
+'Wallet.PQ.keycap_reopen_dup' depends on axioms: [propext, Quot.sound]

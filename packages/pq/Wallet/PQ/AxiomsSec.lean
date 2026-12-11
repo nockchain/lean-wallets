@@ -1,0 +1,35 @@
+import Wallet.PQ.Sec.Extract
+set_option autoImplicit false
+
+#print axioms Wallet.PQ.coef_eq_div_mod
+#print axioms Wallet.PQ.coef_tail
+#print axioms Wallet.PQ.coef_byte
+#print axioms Wallet.PQ.byte_ext
+#print axioms Wallet.PQ.LmotsParams.lw_cases
+#print axioms Wallet.PQ.LmotsParams.u_eq
+#print axioms Wallet.PQ.LmotsParams.numeric_cond
+#print axioms Wallet.PQ.LmotsParams.ckSum_eq
+#print axioms Wallet.PQ.LmotsParams.cksm_eq
+#print axioms Wallet.PQ.LmotsParams.digit_msg
+#print axioms Wallet.PQ.LmotsParams.digit_ck
+#print axioms Wallet.PQ.LmotsParams.rfcDigits_eq_wotsFullDigits
+#print axioms Wallet.PQ.LmotsParams.msgDigits_injective
+#print axioms Wallet.PQ.LmotsParams.rfcDigits_incomparable
+#print axioms Wallet.PQ.LmotsParams.exists_digit_lt
+#print axioms Wallet.PQ.LmotsParams.exists_digit_lt_top
+#print axioms Wallet.PQ.LmsHash.chain_succ_end
+#print axioms Wallet.PQ.LmsHash.chain_diverge
+#print axioms Wallet.PQ.findWitness
+#print axioms Wallet.PQ.findWitness_sound
+#print axioms Wallet.PQ.chainCands_exists
+#print axioms Wallet.PQ.exists_unrevealed
+#print axioms Wallet.PQ.verify_elim
+#print axioms Wallet.PQ.candidate_elim
+#print axioms Wallet.PQ.node_case
+#print axioms Wallet.PQ.findWitness_isSome
+#print axioms Wallet.PQ.signAt_revealed
+#print axioms Wallet.PQ.Toy.toyOts_valid
+#print axioms Wallet.PQ.Toy.toyP_valid
+#print axioms Wallet.PQ.rfc_side_cond_sha256
+#print axioms Wallet.PQ.rfc_side_cond_tip5_w4
+#print axioms Wallet.PQ.lmotsTip5_w4_valid

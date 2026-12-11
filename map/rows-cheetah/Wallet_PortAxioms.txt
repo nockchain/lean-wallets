@@ -1,0 +1,3 @@
+'NockchainTx.Cheetah.groupOrder_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NockchainTx.Cheetah.generator_exact_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NockchainTx.Cheetah.generator_scalarMul_groupOrder' depends on axioms: [propext, Quot.sound]

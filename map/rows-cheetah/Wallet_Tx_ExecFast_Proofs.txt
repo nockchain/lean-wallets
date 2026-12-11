@@ -1,0 +1,4 @@
+'Wallet.Tx.ExecFast.Proofs.fast_eq_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.ExecFast.Proofs.verifyTxFast2_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.ExecFast.Proofs.verifyTxBytesFast2_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.ExecFast.Proofs.verifyTxBytesFast2_eq_verifyTxBytes' depends on axioms: [propext, Classical.choice, Quot.sound]

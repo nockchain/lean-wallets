@@ -1,0 +1,8 @@
+'Wallet.Tx.Auth.tier1_det_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.Auth.tier1_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.Auth.advT1_hQ_limb' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.Auth.nonvacDet_hQ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.Auth.nonvacDet_hD' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.Auth.tier3_entry_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.Auth.headline_nonvacuous_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.Tx.Auth.nonvacSign_uses_signing' depends on axioms: [propext, Classical.choice, Quot.sound]

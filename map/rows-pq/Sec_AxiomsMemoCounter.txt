@@ -1,0 +1,16 @@
+'Wallet.PQ.MemoPolicy' does not depend on any axioms
+'Wallet.PQ.fullMemo' does not depend on any axioms
+'Wallet.PQ.memoCounterImpl' depends on axioms: [propext]
+'Wallet.PQ.memoCounterWrapR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.memoCounterWrap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.memoCounterWrapR_leafDistinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.memoCounterWrap_leafDistinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.noLeafConflict_of_leafDistinct' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.memoCounterWrap_noLeafConflict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.lms_euf_cma_det_memoCounter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.lms_euf_cma_memoCounter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.lms_euf_cma_det_memo_counter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.bytesFreshExperiment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.bytesFreshAdvantage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.bytesFreshAdvantage_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.lms_euf_cma_det_memoCounter_bytes' depends on axioms: [propext, Classical.choice, Quot.sound]

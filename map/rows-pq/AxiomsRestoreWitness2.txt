@@ -1,0 +1,7 @@
+'Wallet.PQ.RestoreWitness2.witness2_noDeepReorg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.RestoreWitness2.witness2_ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.RestoreWitness2.witness2_viewHonest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.RestoreWitness2.witness2_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.RestoreWitness2.witness2_d_active' depends on axioms: [propext]
+'Wallet.PQ.RestoreWitness2.witness2_leaves_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.RestoreWitness2.witness2_released_not_onChain' depends on axioms: [propext, Classical.choice, Quot.sound]

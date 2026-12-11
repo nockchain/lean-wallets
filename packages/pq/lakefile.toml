@@ -1,0 +1,56 @@
+name = "pq_wallet_lean"
+defaultTargets = ["PqWallet", "PqWalletAxioms", "PqWalletKat", "Nock", "NockchainTx", "Wallet"]
+license = "Apache-2.0"
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "VCVio"
+git = "https://github.com/Verified-zkEVM/VCVio"
+rev = "aae1c9cbd6c00311091d691b74f2d0032d76d9bd"
+
+# Root libraries: PqWallet imports every module of the package, PqWalletAxioms every axioms module.
+[[lean_lib]]
+name = "PqWallet"
+roots = ["PqWallet"]
+
+[[lean_lib]]
+name = "PqWalletAxioms"
+roots = ["PqWalletAxioms"]
+
+# Executed-tier KATs (self-contained `#guard` modules; they read no files).
+[[lean_lib]]
+name = "PqWalletKat"
+roots = ["PqWalletKat"]
+
+# SLH-DSA-SHA2-128s byte/ROM KAT. Not a default target: built explicitly with `lake build PqWalletKatSlh`, ~22 min
+# (one interpreted SLH-DSA sign).
+[[lean_lib]]
+name = "PqWalletKatSlh"
+roots = ["Wallet.PQ.Kat.Slh128s"]
+
+# Compiled KAT of the SLH-DSA verify ABI; `main` exits 1 on failure. Run with `lake exe slh_kat`.
+[[lean_exe]]
+name = "slh_kat"
+root = "Wallet.PQ.ABI.SlhKat"
+
+[[lean_lib]]
+name = "Wallet"
+roots = ["Wallet.SigScheme"]
+globs = ["Wallet.+"]
+
+# Vendored from Nock Pure (see NOTICE). Warnings are errors, as upstream, so `sorry` fails the build.
+[[lean_lib]]
+name = "Nock"
+roots = ["Nock.Jam"]
+globs = ["Nock.+"]
+leanOptions = {warningAsError = true, autoImplicit = true}
+moreLeanArgs = ["-Dweak.linter.deprecated=false", "-Dweak.linter.unusedSimpArgs=false"]
+
+[[lean_lib]]
+name = "NockchainTx"
+roots = ["NockchainTx.Tip5Canon"]
+globs = ["NockchainTx.+"]
+leanOptions = {warningAsError = true, autoImplicit = true}
+moreLeanArgs = ["-Dweak.linter.deprecated=false", "-Dweak.linter.unusedSimpArgs=false"]

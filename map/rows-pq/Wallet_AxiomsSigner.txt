@@ -1,0 +1,21 @@
+'Wallet.PQ.Signer.digOf' depends on axioms: [propext]
+'Wallet.PQ.Signer.digOf_toList' depends on axioms: [propext]
+'Wallet.PQ.Signer.LmsKey' does not depend on any axioms
+'Wallet.PQ.Signer.lmsKeyOf' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.Signer.lmsKeyOf_seed' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.Signer.lmsPubOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.Signer.lmsSecOf' depends on axioms: [propext]
+'Wallet.PQ.Signer.SignReq' does not depend on any axioms
+'Wallet.PQ.Signer.lmsSignDet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.Signer.lmsSignDet_eq_alg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.Signer.selfVerify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.Signer.lmsSignDet_q' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.Signer.selfVerify_signDet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.Signer.tagBytes' does not depend on any axioms
+'Wallet.PQ.Signer.encode40' depends on axioms: [propext]
+'Wallet.PQ.Signer.pqkMsg' depends on axioms: [propext]
+'Wallet.PQ.Signer.tagBytes_length' does not depend on any axioms
+'Wallet.PQ.Signer.pqkMsg_length' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.Signer.encodeLmsPub' does not depend on any axioms
+'Wallet.PQ.Signer.encodeOtsSig' does not depend on any axioms
+'Wallet.PQ.Signer.encodeLmsSig' does not depend on any axioms

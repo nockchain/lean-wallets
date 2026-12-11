@@ -1,0 +1,27 @@
+'Wallet.PQ.CState.step' depends on axioms: [propext]
+'Wallet.PQ.CState.runFrom' depends on axioms: [propext]
+'Wallet.PQ.CState.run' depends on axioms: [propext]
+'Wallet.PQ.CState.ViewHonest' depends on axioms: [propext]
+'Wallet.PQ.chainNext_mono_subset' depends on axioms: [propext]
+'Wallet.PQ.chainNext_append_right' depends on axioms: [propext]
+'Wallet.PQ.CInv' depends on axioms: [propext]
+'Wallet.PQ.COp.Ok' depends on axioms: [propext]
+'Wallet.PQ.cinv_step' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.cinv_run' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.cap_leaves_nodup' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.cap_released_within' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.CapAdversary' does not depend on any axioms
+'Wallet.PQ.capImpl' depends on axioms: [propext]
+'Wallet.PQ.capCheck' depends on axioms: [propext]
+'Wallet.PQ.capUpd' depends on axioms: [propext]
+'Wallet.PQ.CapViewHonest' depends on axioms: [propext]
+'Wallet.PQ.capWrap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.LInv' does not depend on any axioms
+'Wallet.PQ.capWrap_leafDistinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.lms_euf_cma_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.capWrapDet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.capWrapDet_leafDistinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.lms_euf_cma_det_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.CState' does not depend on any axioms
+'Wallet.PQ.COp' does not depend on any axioms
+'Wallet.PQ.CState.init' does not depend on any axioms

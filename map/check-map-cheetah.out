@@ -1,0 +1,15 @@
+R1 names=720 non_std=0
+R2 claim_index=83
+R3 map_rows=83
+WARN R4 qualified definition/module, no claim-index entry: Wallet.Refine.encode (in '2.1 Schnorr over Cheetah: EUF-CMA in the ROM, relative to DLog')
+WARN R4 qualified definition/module, no claim-index entry: Wallet.Refine.encode (in '2.3 Deterministic nonce: loss factor, closed form, Rényi and v2 variants')
+WARN R4 qualified definition/module, no claim-index entry: Wallet.Refine.encode (in '2.3 Deterministic nonce: loss factor, closed form, Rényi and v2 variants')
+WARN R4 qualified definition/module, no claim-index entry: Wallet.Cheetah.Schnorr.verifyStrict (in '2.4 Verifier functional correctness (bytes and `verifyStrict`)')
+WARN R4 qualified definition/module, no claim-index entry: Wallet.Canon (in '2.4 Verifier functional correctness (bytes and `verifyStrict`)')
+WARN R4 qualified definition/module, no claim-index entry: Wallet.Cheetah.Schnorr.sign (in '2.6 Sig-hash binding')
+WARN R4 name with a row but no claim-index entry (a definition?): bind (in '2.7 Keys (BIP-39 and SLIP-10 as modelled)')
+WARN R4 qualified definition/module, no claim-index entry: Wallet.Fast.Sign.sign (in '2.9 Constant-time signer: functional equality and byte ABI')
+WARN R4 qualified definition/module, no claim-index entry: NockchainTx.Cheetah.checkTyped_zero_empty (in '4.4 Transaction-model scope and per-spend binding')
+R4 kernel_blocks=58 warn=9
+R5 uncited=0
+check-map: OK

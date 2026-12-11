@@ -1,0 +1,84 @@
+name	tier	axioms	axioms_module	spec_section
+NockchainTx.Cheetah.generator_exact_order	kernel	Classical.choice, Quot.sound, propext	Wallet_PortAxioms	2.2 Group and parameter facts
+NockchainTx.Cheetah.groupOrder_prime	kernel	Classical.choice, Quot.sound, propext	Wallet_Accept_Axioms	2.2 Group and parameter facts
+NockchainTx.Cheetah.sextic_irreducible	kernel	Classical.choice, Quot.sound, propext	CheetahWalletAxioms	2.2 Group and parameter facts
+Wallet.Bytes.parseRequest_inj	kernel	Classical.choice, Quot.sound, propext	Wallet_Accept_Axioms	2.4 Verifier functional correctness (bytes and `verifyStrict`)
+Wallet.Bytes.serialize_parseRequest	kernel	Classical.choice, Quot.sound, propext	Wallet_Bytes_Axioms	2.4 Verifier functional correctness (bytes and `verifyStrict`)
+Wallet.Bytes.verifyBytes_sound	kernel	Classical.choice, Quot.sound, propext	Wallet_Bytes_Axioms	Abstract
+Wallet.Bytes.verifyBytes_spec	kernel	Quot.sound, propext	Wallet_Bytes_Axioms	2.4 Verifier functional correctness (bytes and `verifyStrict`)
+Wallet.CT.ABI.abiSignV1_eq	kernel	Classical.choice, Quot.sound, propext	Wallet_CT_ABIAxioms	2.9 Constant-time signer: functional equality and byte ABI
+Wallet.CT.ABI.abiSignV1_refuse2	kernel	Classical.choice, Quot.sound, propext	Wallet_CT_ABIAxioms	2.9 Constant-time signer: functional equality and byte ABI
+Wallet.CT.ABI.abiSignV1_refuse3	kernel	Classical.choice, Quot.sound, propext	Wallet_CT_ABIAxioms	2.9 Constant-time signer: functional equality and byte ABI
+Wallet.CT.ABI.abiSignV1_refuse4	kernel	Classical.choice, Quot.sound, propext	Wallet_CT_ABIAxioms	2.9 Constant-time signer: functional equality and byte ABI
+Wallet.CT.ABI.abiSignV2_eq	kernel	Classical.choice, Quot.sound, propext	Wallet_CT_ABIAxioms	2.9 Constant-time signer: functional equality and byte ABI
+Wallet.CT.ABI.abiSignV2_refuse2	kernel	Classical.choice, Quot.sound, propext	Wallet_CT_ABIAxioms	2.9 Constant-time signer: functional equality and byte ABI
+Wallet.CT.ABI.abiSignV2_refuse3	kernel	Classical.choice, Quot.sound, propext	Wallet_CT_ABIAxioms	2.9 Constant-time signer: functional equality and byte ABI
+Wallet.CT.ABI.abiSignV2_refuse4	kernel	Classical.choice, Quot.sound, propext	Wallet_CT_ABIAxioms	2.9 Constant-time signer: functional equality and byte ABI
+Wallet.CT.Sign.ctSignV2_eq	kernel	Classical.choice, Quot.sound, propext	Wallet_CT_SignAxioms	2.9 Constant-time signer: functional equality and byte ABI
+Wallet.CT.Sign.ctSign_eq	kernel	Classical.choice, Quot.sound, propext	Wallet_CT_SignAxioms	2.9 Constant-time signer: functional equality and byte ABI
+Wallet.CT.Sign.ctSign_eq_spec	kernel	Classical.choice, Quot.sound, propext	Wallet_CT_SignAxioms	2.9 Constant-time signer: functional equality and byte ABI
+Wallet.Canon.verifyStrict_rejects_R_id	kernel	Quot.sound, propext	Wallet_Canon_Axioms	2.4 Verifier functional correctness (bytes and `verifyStrict`)
+Wallet.Canon.verifyStrict_rejects_id_pk	kernel	Quot.sound, propext	Wallet_Canon_Axioms	2.4 Verifier functional correctness (bytes and `verifyStrict`)
+Wallet.Canon.verifyStrict_rejects_inf_pk	kernel	Quot.sound, propext	Wallet_Canon_Axioms	2.4 Verifier functional correctness (bytes and `verifyStrict`)
+Wallet.Canon.verifyStrict_rejects_not_in_G	kernel	Quot.sound, propext	Wallet_Canon_Axioms	2.4 Verifier functional correctness (bytes and `verifyStrict`)
+Wallet.Canon.verifyStrict_rejects_offcurve	kernel	Quot.sound, propext	Wallet_Canon_Axioms	2.4 Verifier functional correctness (bytes and `verifyStrict`)
+Wallet.Canon.verifyStrict_sound'	kernel	Classical.choice, Quot.sound, propext	Wallet_Canon_Axioms	Abstract
+Wallet.Fast.SwitchProofs.verifyBytesFast_eq	kernel	Classical.choice, Quot.sound, propext	Wallet_Fast_SwitchProofs	Abstract
+Wallet.Followup.det_every_event	kernel	Classical.choice, Quot.sound, propext	Wallet_Accept_Axioms	2.3 Deterministic nonce: loss factor, closed form, Rényi and v2 variants
+Wallet.Followup2.nonce_preimage_tie	kernel	Classical.choice, Quot.sound, propext	Wallet_Accept_Axioms	2.5 Nonce preimage tie
+Wallet.Followup2.nonce_preimage_tie_bridge	kernel	Classical.choice, Quot.sound, propext	Wallet_Accept_Axioms	2.5 Nonce preimage tie
+Wallet.Followup2.nonce_preimage_tie_bridge'	kernel	Classical.choice, Quot.sound, propext	Wallet_Accept_Axioms	2.5 Nonce preimage tie
+Wallet.Followup2.sign_preimage	kernel	Classical.choice, Quot.sound, propext	Wallet_Accept_Axioms	2.5 Nonce preimage tie
+Wallet.Instance.cheetah_det_euf_cma	kernel	Classical.choice, Quot.sound, propext	Wallet_Instance_Axioms	Abstract
+Wallet.Instance.cheetah_det_euf_cma_closed	kernel	Classical.choice, Quot.sound, propext	Wallet_Accept_Axioms	Abstract
+Wallet.Instance.cheetah_det_euf_cma_closed_renyi	kernel	Classical.choice, Quot.sound, propext	Wallet_Instance_EufRenyiAxioms	2.3 Deterministic nonce: loss factor, closed form, Rényi and v2 variants
+Wallet.Instance.cheetah_det_euf_cma_v2	kernel	Classical.choice, Quot.sound, propext	Wallet_Refine_NonceV2Axioms	2.3 Deterministic nonce: loss factor, closed form, Rényi and v2 variants
+Wallet.Instance.cheetah_euf_cma	kernel	Classical.choice, Quot.sound, propext	Wallet_Accept_Axioms	Abstract
+Wallet.Instance.r2_floor_ge_one	kernel	Classical.choice, Quot.sound, propext	Wallet_Instance_EufRenyiAxioms	2.3 Deterministic nonce: loss factor, closed form, Rényi and v2 variants
+Wallet.Instance.r2_floor_lt_one	kernel	Classical.choice, Quot.sound, propext	Wallet_Instance_EufRenyiAxioms	2.3 Deterministic nonce: loss factor, closed form, Rényi and v2 variants
+Wallet.Instance.r2_pow_ge_two64	kernel	Classical.choice, Quot.sound, propext	Wallet_Instance_EufRenyiAxioms	2.3 Deterministic nonce: loss factor, closed form, Rényi and v2 variants
+Wallet.Instance.r2_pow_lt_two64	kernel	Classical.choice, Quot.sound, propext	Wallet_Instance_EufRenyiAxioms	2.3 Deterministic nonce: loss factor, closed form, Rényi and v2 variants
+Wallet.Instance.renyi_floor_lt	kernel	Classical.choice, Quot.sound, propext	Wallet_Instance_EufRenyiAxioms	2.3 Deterministic nonce: loss factor, closed form, Rényi and v2 variants
+Wallet.Keys.bip39_accept_sound	kernel	Classical.choice, Quot.sound, propext	Wallet_Accept_Axioms	2.7 Keys (BIP-39 and SLIP-10 as modelled)
+Wallet.Keys.bip39_iff	kernel	Classical.choice, Quot.sound, propext	Wallet_Accept_Axioms	2.7 Keys (BIP-39 and SLIP-10 as modelled)
+Wallet.Keys.bip39_roundtrip	kernel	Classical.choice, Quot.sound, propext	Wallet_Accept_Axioms	2.7 Keys (BIP-39 and SLIP-10 as modelled)
+Wallet.Keys.derive_valid	kernel	Classical.choice, Quot.sound, propext	Wallet_Accept_Axioms	2.7 Keys (BIP-39 and SLIP-10 as modelled)
+Wallet.Keys.derivePath_append	kernel	Quot.sound, propext	Wallet_Accept_Axioms	2.7 Keys (BIP-39 and SLIP-10 as modelled)
+Wallet.Keys.derivePath_valid	kernel	Classical.choice, Quot.sound, propext	Wallet_Accept_Axioms	2.7 Keys (BIP-39 and SLIP-10 as modelled)
+Wallet.Keys.fromSeed_prv_lt	kernel	Quot.sound, propext	Wallet_Accept_Axioms	2.7 Keys (BIP-39 and SLIP-10 as modelled)
+Wallet.Params.cofactor_factorization	kernel	propext	Wallet_Params_Axioms	2.2 Group and parameter facts
+Wallet.Params.curveCard_eq	kernel	propext	Wallet_Params_Axioms	2.2 Group and parameter facts
+Wallet.Params.embedding_degree_large	kernel	Classical.choice, Quot.sound, propext	Wallet_Accept_Axioms	2.2 Group and parameter facts
+Wallet.Params.embedding_order	kernel	Classical.choice, Quot.sound, propext	Wallet_Params_Axioms	2.2 Group and parameter facts
+Wallet.Params.p_prime	kernel	Classical.choice, Quot.sound, propext	Wallet_Accept_Axioms	2.2 Group and parameter facts
+Wallet.Params.twist_factorization	kernel	propext	Wallet_Params_Axioms	2.2 Group and parameter facts
+Wallet.Refine.Deployed.deployed_euf_cma	kernel	Classical.choice, Quot.sound, propext	Wallet_Refine_Axioms	2.1 Schnorr over Cheetah: EUF-CMA in the ROM, relative to DLog
+Wallet.Refine.MaxRatio.max_ratio	kernel	Classical.choice, Quot.sound, propext	Wallet_Refine_Axioms	2.3 Deterministic nonce: loss factor, closed form, Rényi and v2 variants
+Wallet.Refine.MaxRatio.max_ratio_trunc	kernel	Classical.choice, Quot.sound, propext	Wallet_Refine_Axioms	2.3 Deterministic nonce: loss factor, closed form, Rényi and v2 variants
+Wallet.Refine.Nonce.nonceLimbs_injective	kernel	Quot.sound, propext	Wallet_Refine_Axioms	2.5 Nonce preimage tie
+Wallet.Refine.Nonce.nonceLimbs_ne_limbs	kernel	Quot.sound, propext	Wallet_Refine_Axioms	2.5 Nonce preimage tie
+Wallet.Refine.Nonce.rho_bounds	kernel	Classical.choice, Quot.sound, propext	Wallet_Refine_Axioms	2.3 Deterministic nonce: loss factor, closed form, Rényi and v2 variants
+Wallet.Refine.Nonce.rho_eq	kernel	Classical.choice, Quot.sound, propext	Wallet_Refine_Axioms	2.3 Deterministic nonce: loss factor, closed form, Rényi and v2 variants
+Wallet.Refine.NonceDist.card_fibre_eq	kernel	Classical.choice, Quot.sound, propext	Wallet_Refine_NonceDistAxioms	2.3 Deterministic nonce: loss factor, closed form, Rényi and v2 variants
+Wallet.Refine.NonceDist.one_lt_r2	kernel	Classical.choice, Quot.sound, propext	Wallet_Refine_NonceDistAxioms	2.3 Deterministic nonce: loss factor, closed form, Rényi and v2 variants
+Wallet.Refine.NonceDist.r2_eq	kernel	Classical.choice, Quot.sound, propext	Wallet_Refine_NonceDistAxioms	2.3 Deterministic nonce: loss factor, closed form, Rényi and v2 variants
+Wallet.Refine.NonceDist.r2_lt	kernel	Classical.choice, Quot.sound, propext	Wallet_Refine_NonceDistAxioms	2.3 Deterministic nonce: loss factor, closed form, Rényi and v2 variants
+Wallet.Refine.NonceDist.tv_eq'	kernel	Classical.choice, Quot.sound, propext	Wallet_Refine_NonceDistAxioms	2.3 Deterministic nonce: loss factor, closed form, Rényi and v2 variants
+Wallet.Refine.NonceDist.tv_lt	kernel	Classical.choice, Quot.sound, propext	Wallet_Refine_NonceDistAxioms	2.3 Deterministic nonce: loss factor, closed form, Rényi and v2 variants
+Wallet.Refine.NonceV2Euf.qS_mul_tv_lt	kernel	Classical.choice, Quot.sound, propext	Wallet_Refine_NonceV2Axioms	2.3 Deterministic nonce: loss factor, closed form, Rényi and v2 variants
+Wallet.Sep.SchnorrSep.schnorr_trunc_euf_cma	kernel	Classical.choice, Quot.sound, propext	Wallet_Accept_Axioms	2.1 Schnorr over Cheetah: EUF-CMA in the ROM, relative to DLog
+Wallet.SigHash.Game.sigHash_real	kernel	Classical.choice, Quot.sound, propext	Wallet_SigHash_Axioms	2.6 Sig-hash binding
+Wallet.SigHash.Game.spend_binding'	kernel	Classical.choice, Quot.sound, propext	Wallet_Accept_Axioms	2.6 Sig-hash binding
+Wallet.SigHash.extract_sound	kernel	Classical.choice, Quot.sound, propext	Wallet_Accept_Axioms	2.6 Sig-hash binding
+Wallet.SigHash.signSpend_signs_shown	kernel	Classical.choice, Quot.sound, propext	Wallet_SigHash_Axioms	2.6 Sig-hash binding
+Wallet.Torsion.nTorsion_iff	kernel	Classical.choice, Quot.sound, propext	Wallet_Accept_Axioms	2.2 Group and parameter facts
+Wallet.Torsion.verifyStrict_pk_mem_G	kernel	Classical.choice, Quot.sound, propext	Wallet_Torsion_Axioms	2.4 Verifier functional correctness (bytes and `verifyStrict`)
+Wallet.Torsion.verifyStrict_sound_G''	kernel	Classical.choice, Quot.sound, propext	Wallet_Accept_Axioms	2.4 Verifier functional correctness (bytes and `verifyStrict`)
+Wallet.Tx.Auth.canon_toDigest5	kernel	Quot.sound, propext	Wallet_Tx_AuthHeadlineAxioms	2.8 Multi-key unforgeability of the executable scheme
+Wallet.Tx.Auth.headline_nonvacuous	kernel	Classical.choice, Quot.sound, propext	Wallet_Tx_AuthHeadlineAxioms	2.8 Multi-key unforgeability of the executable scheme
+Wallet.Tx.Auth.headline_nonvacuous_sign	kernel	Classical.choice, Quot.sound, propext	Wallet_Tx_AuthHeadlineNonvacSign	2.8 Multi-key unforgeability of the executable scheme
+Wallet.Tx.Auth.multiKey_cheetahStdRO_le	kernel	Classical.choice, Quot.sound, propext	Wallet_Tx_AuthHeadline	Abstract
+Wallet.Tx.Auth.redMain_single_romQueryBound	kernel	Classical.choice, Quot.sound, propext	Wallet_Tx_AuthQueryHybrid	2.8 Multi-key unforgeability of the executable scheme
+Wallet.Tx.ExecFast.Proofs.verifyTxBytesFast2_eq_verifyTxBytes	kernel	Classical.choice, Quot.sound, propext	Wallet_Tx_ExecFast_Axioms	2.4 Verifier functional correctness (bytes and `verifyStrict`)
+Wallet.Tx.Sound.sigHashSem_agree	kernel	Classical.choice, Quot.sound, propext	Wallet_Tx_SoundAxioms	4.3 Code outside the Lean model
+Wallet.Tx.Sound.verifyTx_pkh_authorized	kernel	Classical.choice, Quot.sound, propext	Wallet_Tx_SoundAxioms	4.4 Transaction-model scope and per-spend binding

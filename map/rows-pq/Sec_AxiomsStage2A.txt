@@ -1,0 +1,18 @@
+'Wallet.PQ.LmotsParams.pubKeyV_real' does not depend on any axioms
+'Wallet.PQ.LmotsParams.signV_real' depends on axioms: [propext]
+'Wallet.PQ.LmsParams.pubV_real' depends on axioms: [propext]
+'Wallet.PQ.LmsParams.signAtV_real' depends on axioms: [propext]
+'Wallet.PQ.LmsParams.signAtV_C' depends on axioms: [propext]
+'Wallet.PQ.honestChain_eq_realV' does not depend on any axioms
+'Wallet.PQ.u32str_mod' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.u16str_mod' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.LmsHash.F_mod' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.LmsHash.prf_mod' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.LmsHash.chain_mod' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.tabV_prf' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.cell_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.two_le_w' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.hybV_zero' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.hybV_succ_agree' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.hybV_agree_off' depends on axioms: [propext]
+'Wallet.PQ.pubV_hyb_succ' depends on axioms: [propext, Quot.sound]

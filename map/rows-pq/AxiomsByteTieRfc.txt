@@ -1,0 +1,2 @@
+'Wallet.PQ.ABI.verifyBytes_iff_sha256P' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wallet.PQ.ABI.verifyLmsBytes_iff_sha256P' depends on axioms: [propext, Classical.choice, Quot.sound]
