@@ -13,10 +13,10 @@ Together, the two parts capture both halves of Nockchain's wallet signature work
 | Part | Subject | Package | Mapped theorems | Axiom rows | Security model |
 |---|---|---|---|---|---|
 | **Part I** | Cheetah Schnorr wallet & V1 transaction-verification stack | `packages/cheetah/` | 83 (84 indexed; 1 no-row) | 804 (720 distinct) | Classical ROM, relative to DLog |
-| **Part II** | Proposed hash-based spending lock (`LMS ∨ SLH-DSA-SHA2-128s`) | `packages/pq/` | 185 (Appendix A) | 875 (819 distinct) | Classical (standard-model LMS; classical ROM SLH-DSA) |
+| **Part II** | Proposed hash-based spending lock (`LMS ∨ SLH-DSA-SHA2-128s`) | `packages/pq/` | 241 (Appendix A) | 968 (912 distinct) | Classical (standard-model LMS; classical ROM SLH-DSA) |
 
 - **Part I — Cheetah Schnorr wallet.** Formalizes the Cheetah Schnorr signature scheme and the V1 transaction-verification stack behind the extracted `wallet-verify` and `wallet-verify-tx` executables. Kernel-checked results cover an EUF-CMA reduction to discrete logarithm in the classical random-oracle model (ROM), max-ratio and Rényi loss analyses for the v1 deterministic nonce (plus an opt-in v2 two-digest variant removing the multiplicative loss), soundness and canonical parsing of the byte-level verifiers, fast-path verifier equality, per-spend sig-hash ROM collision binding, modelled BIP-39 / SLIP-10 key properties, multi-key unforgeability of the executable RO scheme on canonical five-limb messages, and functional (not timing) equality of the constant-time signer with the specification signer. Executed evidence (differential runs against the deployed Hoon engine and a Rust reimplementation, known-answer tests, `dudect` timing runs, and `valgrind` memory-taint checks) is separated from proofs and tagged `[executed]`.
-- **Part II — Post-quantum spending lock (proposal).** Specifies a version-2 (`%2`) OR lock pairing a stateful **LMS** key (RFC 8554, SHA-256 N32, W4, H5 or H10) for compact routine spends with a stateless **SLH-DSA-SHA2-128s** key (FIPS 205, pure mode, empty context) for recovery after restore from a BIP-39 seed. Kernel-checked results bound the classical EUF-CMA advantage of the deployed two-branch verifier by the LMS bound plus the SLH-DSA ROM bound, equate the byte-level LMS verifier with RFC 8554 Algorithms 6a/6b and 4b, characterize the six Lean `@[export]` ABI functions, validate slot-search soundness and deterministic randomizer domain separation, and verify trace-level models of the signer's counter, persist-before-release, and restore-rotation discipline.
+- **Part II: Post-quantum spending lock (proposal).** Specifies a version-2 (`%2`) OR lock pairing a stateful **LMS** key (RFC 8554, SHA-256 N32, W4, H5 or H10) for compact routine spends with a stateless **SLH-DSA-SHA2-128s** key (FIPS 205, pure mode, empty context) for recovery after restore from a BIP-39 seed. Kernel-checked results bound the classical EUF-CMA advantage of the deployed two-branch verifier by the LMS bound plus the SLH-DSA ROM bound, equate the byte-level LMS verifier with RFC 8554 Algorithms 6a/6b and 4b, characterize the six original Lean `@[export]` ABI functions (`ABI.lean` and `SlhABI.lean`) and the nine hardened Nockchain exports (`HardenedABI.lean`, including whitelisted `verifyBip`, MA-1 gated keygen/signing/digests, slot search, tx-wide message framing, and concrete OR verification), prove canonical `pack7` `pq-bytes` bijection, prove MA-1 prefix disjointness and `nextUsableIdx` minimality/completeness, prove `hmacSha512_length = 64` (discharging `lmsKeyOf_seed`), and verify trace-level models of the signer's counter, persist-before-release, and restore-rotation discipline.
 
 ### Contents
 
@@ -31,7 +31,7 @@ Every substantive claim begins with an explicit tag defined in Part I §0 and Pa
 
 ### What this document is not
 
-Neither part is a finalized protocol standard, a live deployment, or a security guarantee about an integrated node or host OS. All security bounds are classical and non-tight, with no formal bound on adversary running time. Executed tests constitute evidence on fixed inputs only. *(Note: the companion PDF `doc/CAMERA-READY.pdf` preserves the initial camera-ready snapshot prior to minor verification-UX packaging updates recorded in this Markdown edition.)*
+Neither part is a finalized protocol standard, a live deployment, or a security guarantee about an integrated node or host OS. All security bounds are classical and non-tight, with no formal bound on adversary running time. Executed tests constitute evidence on fixed inputs only. *(Note: the companion PDF `doc/CAMERA-READY.pdf` archives the initial 42-module camera-ready snapshot prior to the hardened ABI, concrete OR byte-tie, `pq-bytes` canonicality, MA-1/KDF proof extensions, and NIST ACVP SLH-DSA KAT updates recorded in this Markdown edition.)*
 
 ## Part I: Cheetah Schnorr wallet: what is proved and what is executed
 
@@ -527,7 +527,7 @@ In the Lean artefact, the name `verifyBip` denotes the byte verifier restricted 
   - Binders: `(pk sig msg : List UInt8) (h : verifyBip pk sig msg = true)`.
   - Conclusion: `pk.length = 56 ∧ (sig.length = 2348 ∨ sig.length = 2508)`.
 
-The exported verify entry point does not call `verifyBip` (Part II §2.8, Part II §8).
+The legacy `wallet_pq_lms_verify` export calls RFC-wide `verifyBytes`, while the hardened export `wallet_pq_lms_verify_bip` calls `verifyBip` directly in unified `(pub, sig, msg)` order (Part II §2.8, Part II §8).
 
 #### 2.3 SLH-DSA-SHA2-128s
 
@@ -579,10 +579,7 @@ derives the signature randomiser, both defined in FIPS 205; `MGF1` is the mask g
   - the Lean-signed signature is byte-equal to the vector;
   - the valid signature verifies;
   - a signature with a flipped byte is rejected.
-- [executed] The valid signature and four rejects (flipped signature byte, flipped public-key byte, truncated
-  signature, flipped message byte) through the `wallet_pq_slh_verify` export. Module: `Wallet.PQ.ABI.SlhKat`, a
-  compiled program run as `lake exe slh_kat`; `main` exits 1 on any failure. It is not part of the default build.
-- No external (NIST) SLH-DSA KAT runs in the checked artefact (Part II §8).
+- [executed] Official NIST FIPS 205 ACVP `SLH-DSA-SHA2-128s` pure empty-context vectors (`tcId=159` accept, `tcId=471` accept, `tcId=266` invalid-signature reject), cross-key negative vectors (valid signature under one real key presented against a different real public key, for both LMS and SLH-DSA), valid-and-four-reject checks on the BIP-39 test vector (flipped signature byte, flipped public-key byte, truncated signature, flipped message byte), and hardened ABI / 56-byte `pqkMsg` / `pqkTxMsg` / LMS message-flip checks through the compiled executable `lake exe slh_kat`. Module: `Wallet.PQ.ABI.SlhKat`; `main` exits 1 on any failure. It is not part of the default build.
 
 #### 2.4 LMS byte encodings and the byte-level verifier
 
@@ -748,6 +745,16 @@ explicit binders for use in the deployed OR proof.
   - Binders: `(sh : ByteArray) (hs : sh.size ≠ 40)`.
   - Conclusion: `abiPqkMsg sh = ByteArray.empty`.
 
+**Transaction-wide signing payload.** For transactions deduplicating a single PQ signature across multiple inputs, the hardened ABI also frames a domain-separated 56-byte message `tx_msg = encode40(tx-sighash) ‖ "nockchain-pqk-t1"`, where the tag is the 16 ASCII bytes `6e 6f 63 6b 63 68 61 69 6e 2d 70 71 6b 2d 74 31` (`txTagBytes`).
+- [kernel] `Wallet.PQ.Signer.pqkTxMsg_length`.
+  - Binders: `(sighash : List ℕ) (h : sighash.length = 5)`.
+  - Conclusion: `(pqkTxMsg sighash).length = 56`.
+- [kernel] `Wallet.PQ.Signer.pqkMsg_ne_pqkTxMsg`.
+  - Binders: `(s1 s2 : List ℕ) (h1 : s1.length = 5) (h2 : s2.length = 5)`.
+  - Conclusion: `pqkMsg s1 ≠ pqkTxMsg s2` (unconditional byte-level domain separation between per-input and tx-wide signing payloads).
+- [kernel] `Wallet.PQ.ABI.abiPqkTxMsg_eq`, `Wallet.PQ.ABI.abiPqkTxMsg_noncanon`, `Wallet.PQ.ABI.abiPqkTxMsg_bad`, `Wallet.PQ.ABI.abiPqkTxMsg_length`, `Wallet.PQ.ABI.abiPqkTxMsg_bytes`, and `Wallet.PQ.ABI.abiPqkMsg_ne_abiPqkTxMsg`.
+  - Conclusions: `abiPqkTxMsg` validates 40-byte canonical Tip5 limbs identically to `abiPqkMsg`, returns `sh ++ ofList txTagBytes` (56 bytes) on canonical input, returns `ByteArray.empty` on wrong length or any limb `≥ Wallet.Tip5.P`, and never collides with `abiPqkMsg` on any pair of canonical 40-byte digests.
+
 #### 2.6 Tip5 digests: the canonical-digest subtype
 
 A Tip5 digest is 5 limbs, each < P (the Goldilocks prime of Part II §2.5). Its 40-byte image is 5 × u64. A 40-byte string is a *canonical digest* iff every
@@ -804,39 +811,55 @@ Equivalently, `pack(unpack(len, dat)) = (len, dat)` and `len = E`.
 - First-name: `hash [leaf+0 hash+root]`.
 
 **Claims.**
+- [kernel] `Wallet.PQ.ABI.pqBytesCanon_pack7`, `Wallet.PQ.ABI.unpack7_pack7`, `Wallet.PQ.ABI.pack7_of_unpack7`, `Wallet.PQ.ABI.pqBytesCanon_iff_unpack7`, `Wallet.PQ.ABI.unpack7Canonical_pack7`, `Wallet.PQ.ABI.pack7_of_unpack7Canonical`, and `Wallet.PQ.ABI.pqBytesCanon_iff_unpack7Canonical`.
+  - Conclusions: formalize the canonical `pq-bytes` predicate `pqBytesCanon` (`len ≤ 7856 ∧ ∃ bs, bs.length = len ∧ limbs = pack7 bs`) and prove that `unpack7` and the consensus-bounded decoder `unpack7Canonical` (`len ≤ 7856`, every limb `< 2^56`, trailing padding bytes zero) form an exact bijection with `pack7` characterizing `pqBytesCanon`.
 - [kernel] `Wallet.PQ.ABI.abiPqkDigests_eq`.
   - Binders: `(lms slh : ByteArray) (hl : lms.size = 56) (hs : slh.size = 32)`.
   - Conclusion: `abiPqkDigests lms slh` equals the 160-byte concatenation of `H(lms-pk)`, `H(slh-pk)`, the lock root
     and the first-name, each as 5 × u64, computed by the Lean definitions above.
-  - This is a structural tie to the Lean definitions only.
-  - The export hashes any 56-byte and any 32-byte input. It checks neither the parameter whitelist nor that the bytes
-    decode as a public key.
+  - This legacy export hashes any 56-byte and any 32-byte input without checking the MA-1 whitelist.
+- [kernel] `Wallet.PQ.ABI.abiPqkDigestsNock_eq`, `Wallet.PQ.ABI.abiPqkDigestsNock_refuse_size`, `Wallet.PQ.ABI.abiPqkDigestsNock_refuse_bip`, and `Wallet.PQ.ABI.abiPqkDigestsNock_refuse_ma1`.
+  - Conclusions: the hardened export `wallet_pq_pqk_digests_nock` (`abiPqkDigestsNock`) equals `abiPqkDigests` when `lmsPub.size = 56`, `slhPub.size = 32`, `bipAllowed lmsPub = true`, and `ma1RejectW16 (slhPub.take 16) = false`, and returns `ByteArray.empty` whenever any length, LMS whitelist, or MA-1 check fails.
 - [executed] The four digests equal pinned values computed by an independent Rust implementation of the node's
   hashing. Module: `Wallet.PQ.Kat.PqkDigest` (library `PqWalletKat`, built in the default build). The Rust
   implementation and the pinned values come from outside the package.
 - [executed] Flipping one public-key byte changes `H(lms-pk)`, and swapping p and q changes the root and the
   first-name. Module: `Wallet.PQ.Kat.PqkDigest`.
-- [executed] Wrong input lengths (55 bytes for LMS, 33 bytes for SLH) return an empty result. No [kernel] row covers
-  this refusal. Module: `Wallet.PQ.Kat.PqkDigest`.
+- [executed] Wrong input lengths (55 bytes for LMS, 33 bytes for SLH) return an empty result on legacy `abiPqkDigests`. Module: `Wallet.PQ.Kat.PqkDigest` (on hardened `abiPqkDigestsNock`, wrong-length refusal is proved by `abiPqkDigestsNock_refuse_size`).
 
 #### 2.8 Exported functions (ABI)
 
-The Lean library exports six functions over byte arrays (`ByteArray`; integers as `UInt32`, the height as `UInt8`).
+The Lean library exports six original functions in `Wallet.PQ.ABI` (five in `ABI.lean` plus `wallet_pq_slh_verify` in `SlhABI.lean`) and nine hardened Nockchain production exports in `Wallet.PQ.ABI` (`HardenedABI.lean`) over byte arrays (`ByteArray`; integers as `UInt32`, heights/flags as `UInt8`).
 These are Lean 4 `@[export]` functions: their arguments and results are Lean `ByteArray` objects, not raw C pointers
 with lengths. A caller (C or Rust) needs a shim that builds and reads Lean `ByteArray` objects, and the Lean runtime
 must be initialised before the first call.
 
-**Warning: argument order.** `wallet_pq_lms_verify` takes `(pub, msg, sig)`, but `wallet_pq_slh_verify` takes
-`(pub, sig, msg)`. The two orders differ.
+**Warning: legacy argument order.** Legacy `wallet_pq_lms_verify` takes `(pub, msg, sig)`, whereas `wallet_pq_slh_verify` and all hardened verification exports (`wallet_pq_lms_verify_bip`, `wallet_pq_or_verify`) use unified `(pub, sig, msg)` order. Production callers should use the hardened Nockchain exports alongside `wallet_pq_slh_verify` and `wallet_pq_pqk_msg`.
+
+**Original exports (`ABI.lean` and `SlhABI.lean`; `wallet_pq_slh_verify` and `wallet_pq_pqk_msg` remain active production exports, while the other four are retained for backwards compatibility):**
 
 | Export | Inputs | Output |
 |---|---|---|
-| `wallet_pq_keygen` (`abiKeygen`) | tag, seed (64 B), acct, idx, h ∈ {5, 10} | the 56-byte LMS public key ‖ 1 byte: 1 if the slot is usable under MA-1 (Part II §3.2), else 0. Empty array if h ∉ {5, 10} or the seed is not 64 bytes |
-| `wallet_pq_lms_sign` (`abiLmsSign`) | tag, seed, acct, idx, h, q, msg | status byte ‖ signature. Status 0 = ok, followed by the RFC 8554 signature; 1 = self-verify failed; 2 = q ≥ 2^h; 3 = h ∉ {5, 10} or the seed is not 64 bytes |
-| `wallet_pq_lms_verify` (`abiLmsVerify`) | pub, msg, sig | 1 byte: 1 = valid, 0 = invalid or undecodable |
-| `wallet_pq_slh_verify` (`abiSlhVerify`) | pub, sig, msg | 1 byte: 1 = valid, 0 = invalid or undecodable |
-| `wallet_pq_pqk_msg` (`abiPqkMsg`) | sig-hash (40 B) | the 56-byte message, or the empty array |
-| `wallet_pq_pqk_digests` (`abiPqkDigests`) | LMS pk (56 B), SLH pk (32 B) | 160 bytes (Part II §2.7), or the empty array |
+| `wallet_pq_keygen` (`abiKeygen`, `ABI.lean`) | tag, seed (64 B), acct, idx, h ∈ {5, 10} | the 56-byte LMS public key ‖ 1 byte: 1 if the slot is usable under MA-1 (Part II §3.2), else 0. Empty array if h ∉ {5, 10} or the seed is not 64 bytes |
+| `wallet_pq_lms_sign` (`abiLmsSign`, `ABI.lean`) | tag, seed, acct, idx, h, q, msg | status byte ‖ signature. Status 0 = ok, followed by the RFC 8554 signature; 1 = self-verify failed; 2 = q ≥ 2^h; 3 = h ∉ {5, 10} or the seed is not 64 bytes |
+| `wallet_pq_lms_verify` (`abiLmsVerify`, `ABI.lean`) | pub, msg, sig | 1 byte: 1 = valid under all 20 RFC SHA-256 N32 sets (`verifyBytes`), 0 = invalid or undecodable |
+| `wallet_pq_slh_verify` (`abiSlhVerify`, `SlhABI.lean`) | pub, sig, msg | 1 byte: 1 = valid, 0 = invalid or undecodable |
+| `wallet_pq_pqk_msg` (`abiPqkMsg`, `ABI.lean`) | sig-hash (40 B) | the 56-byte per-input message, or the empty array |
+| `wallet_pq_pqk_digests` (`abiPqkDigests`, `ABI.lean`) | LMS pk (56 B), SLH pk (32 B) | 160 bytes (Part II §2.7), or the empty array (does not check whitelist or MA-1) |
+
+**Hardened Nockchain production exports (`HardenedABI.lean`, pinned KDF tag `"nockchain-pq-v1"`, unified `(pub, sig, msg)` order, MA-1 & whitelist enforced):**
+
+| Export | Inputs | Output |
+|---|---|---|
+| `wallet_pq_lms_verify_bip` (`abiLmsVerifyBip`) | pub, sig, msg | 1 byte: 1 = valid under whitelisted `verifyBip` (`H5`/`H10` W4 only), 0 = invalid |
+| `wallet_pq_or_verify` (`abiOrVerify`) | branch (`0`=LMS, `1`=SLH), pub, sig, msg | 1 byte: 1 = valid under `verifyOrBytes`, 0 = invalid or unknown branch |
+| `wallet_pq_slot_usable_nock` (`abiSlotUsableNock`) | seed (64 B), acct, idx | 1 byte: 1 if `slotUsable` under `"nockchain-pq-v1"`, 0 if unusable or `seed.size ≠ 64` |
+| `wallet_pq_next_usable_idx_nock` (`abiNextUsableIdxNock`) | seed (64 B), acct, idx, fuel | `0 ‖ u32(i)` on success; `[4]` if no usable slot found in `fuel` / `< 2^32`; `[3]` if `seed.size ≠ 64` |
+| `wallet_pq_keygen_nock` (`abiKeygenNock`) | seed (64 B), acct, idx, h ∈ {5, 10} | 56-byte LMS pubkey if slot is MA-1 usable, else empty array |
+| `wallet_pq_pqk_digests_nock` (`abiPqkDigestsNock`) | LMS pk (56 B), SLH pk (32 B) | 160 bytes (Part II §2.7) iff sizes, `bipAllowed`, and `!ma1RejectW16` hold, else empty array |
+| `wallet_pq_lms_sign_nock` (`abiLmsSignNock`) | seed (64 B), acct, idx, h, q, msg | `0 ‖ sig` if MA-1 usable & `q < 2^h`; `[1]` if self-verify failed (unreachable by `abiLmsSignNock_eq`); `[2]` if `q ≥ 2^h`; `[3]` if bad `h` or seed length; `[4]` if slot fails MA-1 |
+| `wallet_pq_pqk_tx_msg` (`abiPqkTxMsg`) | tx-sighash (40 B) | 56-byte `encode40(tx-sighash) ‖ "nockchain-pqk-t1"`, or empty array |
+| `wallet_pq_lms_sign_pqk_nock` (`abiLmsSignPqkNock`) | seed (64 B), acct, idx, h, q, isTxWide (`0`/`1`), sh (40 B) | frames `abiPqkMsg` (`0`) or `abiPqkTxMsg` (`1`) and calls `abiLmsSignNock`; `[6]` if `isTxWide ∉ {0, 1}`; `[5]` if `sh` is wrong length or non-canonical |
 
 **Keygen.**
 - [kernel] `Wallet.PQ.ABI.abiKeygen_eq`.
@@ -852,6 +875,8 @@ must be initialised before the first call.
   - Binders: `(tag seed : ByteArray) (acct idx : UInt32) (h : UInt8) (P : LmsParams 32 × List UInt8)
     (hP : paramsOf h = some P) (hs : seed.size ≠ 64)`.
   - Conclusion: the empty array.
+- [kernel] `Wallet.PQ.ABI.abiSlotUsableNock_eq`, `Wallet.PQ.ABI.abiSlotUsableNock_bad_seed`, `Wallet.PQ.ABI.abiNextUsableIdxNock_some`, `Wallet.PQ.ABI.abiNextUsableIdxNock_none`, `Wallet.PQ.ABI.abiNextUsableIdxNock_bad_seed`, `Wallet.PQ.ABI.abiKeygenNock_eq`, `Wallet.PQ.ABI.abiKeygenNock_refuse_ma1`, `Wallet.PQ.ABI.abiKeygenNock_refuse_params`, and `Wallet.PQ.ABI.abiKeygenNock_refuse_seed`.
+  - Conclusions: characterize the hardened slot-usability, slot-search, and MA-1-gated keygen exports under the pinned tag `tagNockchain = "nockchain-pq-v1"`, including exact refusal outputs for wrong seed length, non-whitelisted height, exhausted fuel, and MA-1-rejected slots.
 
 **LMS signing.**
 - [kernel] `Wallet.PQ.ABI.abiLmsSign_eq`.
@@ -870,21 +895,26 @@ must be initialised before the first call.
   - Binders: `(tag seed : ByteArray) (acct idx : UInt32) (h : UInt8) (q : UInt32) (msg : ByteArray)
     (P : LmsParams 32 × List UInt8) (hP : paramsOf h = some P) (hs : seed.size ≠ 64)`.
   - Conclusion: `ofList [3]`.
+- [kernel] `Wallet.PQ.ABI.abiLmsSignNock_eq`, `Wallet.PQ.ABI.abiLmsSignNock_refuse_ma1`, `Wallet.PQ.ABI.abiLmsSignNock_refuse_q`, `Wallet.PQ.ABI.abiLmsSignNock_refuse_params`, `Wallet.PQ.ABI.abiLmsSignNock_refuse_seed`, `Wallet.PQ.ABI.abiLmsSignPqkNock_perInput_eq`, `Wallet.PQ.ABI.abiLmsSignPqkNock_txWide_eq`, `Wallet.PQ.ABI.abiLmsSignPqkNock_refuse_mode`, `Wallet.PQ.ABI.abiLmsSignPqkNock_refuse_bad_len`, and `Wallet.PQ.ABI.abiLmsSignPqkNock_refuse_noncanon`.
+  - Conclusions: characterize hardened MA-1-gated LMS signing (`abiLmsSignNock`, refusing MA-1-rejected slots with `[4]`) and domain-framed signing (`abiLmsSignPqkNock`, signing `abiPqkMsg sh` for `isTxWide = 0` or `abiPqkTxMsg sh` for `isTxWide = 1`, refusing invalid mode with `[6]` and non-canonical or wrong-length sighashes with `[5]`).
 
 **Verification.**
 - [kernel] `Wallet.PQ.ABI.abiLmsVerify_eq`.
   - Binders: `(pub msg sig : ByteArray)`.
   - Conclusion: `abiLmsVerify pub msg sig = ofList [if verifyBytes pub.data.toList sig.data.toList msg.data.toList
     then 1 else 0]`.
-  - So the export is the RFC-wide `verifyBytes`, not `verifyBip`. It accepts all 20 RFC SHA-256 N32 sets, so it is not
-    a drop-in lock verifier: the whitelist and MA-1 coupling are enforced only by `check:pqk` (A11). See Part II §8,
-    "Whitelist".
+  - Note: this legacy export calls RFC-wide `verifyBytes` (all 20 RFC SHA-256 N32 sets) in `(pub, msg, sig)` order.
+- [kernel] `Wallet.PQ.ABI.abiLmsVerifyBip_eq` and `Wallet.PQ.ABI.abiLmsVerifyBip_iff_sets`.
+  - Binders: `(pub sig msg : ByteArray)`.
+  - Conclusion: the hardened export `wallet_pq_lms_verify_bip` (`abiLmsVerifyBip`) runs in unified `(pub, sig, msg)` order and returns `ofList [1]` iff `pub` and `sig` are canonical encodings of a whitelisted `H5` or `H10` W4 LMS key and valid signature.
 - [kernel] `Wallet.PQ.ABI.abiSlhVerify_eq`.
   - Binders: `(pub sig msg : ByteArray)`.
   - Conclusion: `abiSlhVerify pub sig msg = ofList [if slhVerifyBytes … then 1 else 0]`.
 - [kernel] `Wallet.PQ.ABI.abiSlhVerify_badLen`.
   - Binders: `(pub sig msg : ByteArray) (h : pub.size ≠ 32 ∨ sig.size ≠ 7856)`.
   - Conclusion: `abiSlhVerify pub sig msg = ofList [0]`.
+- [kernel] `Wallet.PQ.ABI.abiOrVerify_eq`, `Wallet.PQ.ABI.verifyOrBytes_iff`, `Wallet.PQ.ABI.verifyOrBytes_iff_decoded`, `Wallet.PQ.ABI.abiOrVerify_badBranch`, and `Wallet.PQ.ABI.verifyOrLockBytes_iff`.
+  - Conclusions: characterize the concrete byte-level OR verifier (`wallet_pq_or_verify` / `verifyOrBytes`) dispatching branch `0` to whitelisted `verifyBip` and branch `1` to `slhVerifyBytes` (rejecting all other branch bytes), equate acceptance with canonical decoded LMS (`H5`/`H10` W4) or FIPS 205 pure SLH-DSA-SHA2-128s verification, and characterize `verifyOrLockBytes` which additionally checks `bipAllowed pkLms`, `!ma1RejectW16 (pkSlh.take 16)`, and Tip5 `lockRootV2` equality. (Scope note: these theorems characterize the concrete byte-level verifiers; a formal bridge from `verifyOrBytes` to the abstract ROM game `deployedVerify` remains open in Part II §8.)
 
 **Evidence.**
 - [executed] The LMS keygen and sign exports reproduce deterministic-C signatures from a separate Python
@@ -936,7 +966,8 @@ SLH:    SK.seed = out[0..16), SK.prf = out[16..32), PK.seed = out[32..48)
   - Binders: `(tag seed : List UInt8) (acct idx : ℕ) (tc8 : List UInt8) (P : LmsParams 32)
     (h : (kdfOut tag seed acct idx tc8).length ≥ 48)`.
   - Conclusion: the signer key's SEED and I are `lmsSeed` and `lmsI` of `kdfOut tag seed acct idx tc8`.
-  - The length hypothesis is not discharged in Lean: no row states that HMAC-SHA-512 returns 64 bytes.
+- [kernel] `Wallet.PQ.ABI.hmacSha512_length`, `Wallet.PQ.ABI.slhPkSeed_kdfOut_length`, and `Wallet.PQ.ABI.lmsKeyOf_seed_uncond`.
+  - Conclusions: `(Wallet.Keys.hmacSha512 key msg).length = 64` (via `VCVio.Algorithms.Sha2.sha512_size`), `(slhPkSeed (kdfOut tag seed acct idx tc8)).length = 16`, and the unconditional form of `lmsKeyOf_seed` discharging the `≥ 48` length hypothesis.
 
 No theorem states anything about the KDF's output distribution.
 
@@ -984,7 +1015,7 @@ check (A3).
 **Coupling.**
 - The rule separates domains only for LMS sets with h ≤ 10 and p ≤ 83. That covers the whitelisted H5/W4 and H10/W4
   (p = 67) and the non-proposed Tip5 W4 sets (p = 83, Appendix B).
-- It does not cover H15, H20 or H25, or W1 and W2 (p = 265, 133). The exported verifier accepts those sets (Part II §8).
+- It does not cover H15, H20 or H25, or W1 and W2 (p = 265, 133). Legacy `wallet_pq_lms_verify` accepts those sets; hardened `wallet_pq_lms_verify_bip` rejects them (Part II §2.8, Part II §8).
 - The same rule with p_max = 67 (SHA-256 W4 only) has rejection probability ≈ 2^−30.8; the proposal does not use it.
   `Wallet.PQ.Kat.Ma1` tests the predicate at both p_max = 83 and p_max = 67.
 
@@ -1021,17 +1052,13 @@ before testing that slot, so an index never wraps through the 4-byte encoding.
   - Conclusion: `a = b`.
   - Reading (not a row): with `nextUsableIdx_lt`, two different returned indices have different 4-byte encodings in
     the KDF input. No theorem composes the two; this step is on paper (Part II §8).
-- Scope of these rows: they prove soundness of a returned index (below 2^32, inside `[idx, idx + fuel)`, usable)
-  for a fixed account. They do not prove the following, which are [not kernel] (properties of the definition, read
-  from its three-line body, and of the host):
-  - minimality: every `j` with `idx ≤ j < i` is unusable when `some i` is returned;
-  - `none`-completeness: when `none` is returned, no slot in `[idx, min (idx + fuel) 2^32)` is usable;
-  - the budget `fuel = 64`, which is a host requirement: no Lean function fixes it, and the keygen export tests one
-    caller-supplied slot;
-  - for the distinct-message step across accounts, `acct < 2^32`, which the 32-bit ABI argument enforces outside
-    `nextUsableIdx`.
-- No theorem states that `ma1Reject` matches the predicate above (Part II §8). `slotUsable` is `ma1Reject` at p_max = 83 on
-  the derived SLH `PK.seed`, by definition.
+- [kernel] `Wallet.PQ.ABI.nextUsableIdx_minimal`, `Wallet.PQ.ABI.nextUsableIdx_ge_2_32`, and `Wallet.PQ.ABI.nextUsableIdx_none_complete`.
+  - Conclusions: `nextUsableIdx` never skips a usable slot (every `j` with `idx ≤ j < i` has `slotUsable = false` when `some i` is returned), returns `none` whenever `2^32 ≤ idx`, and returns `none` only when every slot in `[idx, min (idx + fuel) 2^32)` has `slotUsable = false`.
+- [kernel] `Wallet.PQ.ABI.ma1Reject_iff`, `Wallet.PQ.ABI.ma1Reject16_iff`, `Wallet.PQ.ABI.ma1Reject16_short`, `Wallet.PQ.ABI.ma1Reject_false_disjoint`, and `Wallet.PQ.ABI.slotUsable_eq_ma1RejectW16`.
+  - Conclusions: equate `ma1Reject` with the mathematical predicate of Part II §3.2 (`ofBE (pkSeed.take 4) < 2^11` and `ofBE ((pkSeed.drop 4).take 2)` in `< p` or the 7 LMS/reserved tags), prove concrete 6-byte prefix disjointness against `u32str r ++ u16str tag` when `ma1Reject pkSeed p = false`, characterize the length-checked `ma1Reject16` used by hardened `abiPqkDigestsNock` and `verifyOrLockBytes`, and prove `slotUsable` equals `!ma1RejectW16 (slhPkSeed (kdfOut ...))`.
+- Remaining [not kernel] scope notes on slot search:
+  - the host policy budget `fuel = 64` is a caller-supplied `UInt32` argument to `wallet_pq_next_usable_idx_nock` (hardened `wallet_pq_keygen_nock` checks one slot and refuses MA-1-rejected slots);
+  - distinct-message injectivity across accounts relies on `acct < 2^32` (enforced by the `UInt32` ABI parameter) and on combining `nextUsableIdx_lt` with `toBE_four_injective` on paper (Part II §8).
 - [executed] Boundary guards: a search started at `2^32` returns `none`; slot `2^32 − 1` of the test seed is usable,
   and a search started there returns it. Module: `Wallet.PQ.Kat.Ma1`.
 
@@ -1152,8 +1179,7 @@ Rules:
 exactly as a Schnorr signature is. This rests on `sig-hash` being the same on both sides. No consensus change is
 proposed.
 
-**Enforcement.** [assumption] (A11) The consensus implementation enforces these rules. In particular, the whitelist
-is enforced only by `check:pqk`: the Lean verify export accepts every RFC SHA-256 N32 set (Part II §2.8).
+**Enforcement.** [assumption] (A11) The consensus implementation enforces these rules independently of any external ABI. The hardened Lean exports (`wallet_pq_lms_verify_bip`, `wallet_pq_or_verify`, `wallet_pq_pqk_digests_nock`) also enforce the H5/H10 W4 whitelist and MA-1 checks, whereas legacy `wallet_pq_lms_verify` accepts all 20 RFC SHA-256 N32 sets (Part II §2.8).
 
 ### 5. Security statements
 
@@ -1565,8 +1591,7 @@ they are used below. `getD 0` is "the value, or 0 when absent".
   SHA-256 H5/H10 W4 sets and the modelled deployed `PK.seed` distribution together (an instance of that theorem; no separate row).
   What is not covered is how the deployed `PK.seed` comes to have that distribution (MA-3 below).
 - The MA-1 tie has three parts, with three different labels:
-  - [kernel, by name] The predicate: `ma1PkSeedDist_support` is stated with `ma1RejectW`, the predicate the wallet's
-    slot test uses. The tie is by the name `ma1RejectW`; no row relates `ma1RejectW` to the Part II §3.2 prose predicate (Part II §8).
+  - [kernel] The predicate: `ma1PkSeedDist_support` is stated with `ma1RejectW`, and `ma1Reject_iff`, `ma1Reject_false_disjoint`, and `slotUsable_eq_ma1RejectW16` (Part II §3.2) formally equate `ma1Reject` to the Part II §3.2 predicate, prove 6-byte prefix disjointness, and link `slotUsable` to `ma1RejectW16`.
   - [by reading] The byte conversion `PkSeed → List UInt8` (`s.toList`), and the uniformity of the subtype sampler
     (`SampleableType.subtype`), are read from the definitions; no row states them.
   - [assumption] The KDF as a PRF: that the deployed PK.seed is distributed as `ma1PkSeedDist` (MA-3).
@@ -1928,8 +1953,7 @@ Every assumption, and the place where it enters.
 10. **A10. Lazy sampling** of the PRF tables for the efficiency of `Bpre`, `Bud` and the hybrid games (Part II §5). Stated, not
     formalised. Reduction costs are by inspection (Part II §5). The events that a reduction decides under `open scoped Classical`
     are assumed to be efficiently decidable (Part II §5).
-11. **A11. Consensus enforces Part II §4.3.** In particular the whitelist, tag matching and pq-bytes canonicality, which the
-    Lean exports do not enforce.
+11. **A11. Consensus enforces Part II §4.3.** Consensus must enforce the whitelist, tag matching, and `pq-bytes` canonicality independently of wallet libraries. Within the Lean ABI, the hardened exports (`HardenedABI.lean`) enforce the H5/H10 W4 whitelist and MA-1 checks, while the legacy exports (`ABI.lean`) do not.
 12. **A12. Cross-implementation agreement.** The node's verifiers agree with the Lean verifiers, and the node's Tip5
     hashing agrees with the Lean definitions.
     - The evidence is executed only: a 66-row LMS differential against a C++ verifier, and pinned digests against a
@@ -1965,8 +1989,7 @@ Every assumption, and the place where it enters.
   that the KDF yields `ma1PkSeedDist` is not proved.
 - No composed byte-level EUF-CMA theorem exists. The LMS byte verifier is tied to the scheme by iff theorems with
   matching hypotheses (Part II §5.2).
-- No byte-level tie exists for the two-branch deployed OR verifier. No theorem relates `verifyBytes` or `verifyBip`
-  plus `slhVerifyBytes`, dispatched by the lock branch, to `deployedVerify`.
+- No theorem ties the concrete byte-level OR verifier (`verifyOrBytes` / `verifyOrLockBytes`, characterized against concrete decoded `verifyBip` and `slhVerifyBytes` in `OrByteTie.lean`, Part II §2.8) directly to the abstract ROM security game `deployedVerify`.
 - **ROT is not composed with any security theorem.**
   - `rot_key_leaves_nodup` is a trace-level state-safety result on (key, leaf) pairs.
   - There is no wrapper that turns a ROT wallet into an adversary satisfying `LeafDistinct`, no EUF-CMA theorem over
@@ -1978,14 +2001,10 @@ Every assumption, and the place where it enters.
 - The hybrid Schnorr option has no Lean statement.
 
 **KDF and slots.**
-- The KDF has no security theorem (A5).
-- `lmsKeyOf_seed` keeps its length hypothesis: no row states that HMAC-SHA-512 returns 64 bytes.
-- The slot-search rows prove soundness only. Minimality, `none`-completeness and the 64-slot budget are [not kernel]
-  (Part II §3.2); a restore deriving the same slots rests on them.
-- No theorem states that distinct returned indices give distinct KDF messages; it follows on paper from
-  `nextUsableIdx_lt` and `toBE_four_injective` (Part II §3.2).
-- **Open:** no kernel lemma states that `ma1Reject` equals the predicate of Part II §3.2. The MA-1 disjointness argument is a
-  paper check. (That `nextUsableIdx` returns a usable slot below 2^32 is kernel-checked, Part II §3.2.)
+- The KDF has no security theorem (A5). (The KDF length hypothesis in `lmsKeyOf_seed` is discharged by `hmacSha512_length` and `lmsKeyOf_seed_uncond` in Part II §3.1; `nextUsableIdx` minimality and `none`-completeness, as well as `ma1Reject_iff` and 6-byte prefix disjointness `ma1Reject_false_disjoint`, are proved in Part II §3.2.)
+- The host policy `fuel = 64` is a caller argument to `wallet_pq_next_usable_idx_nock` rather than a hard-coded Lean constant.
+- No single combined theorem states that distinct returned indices give distinct KDF messages; it follows directly from `nextUsableIdx_lt` and `toBE_four_injective` (Part II §3.2).
+- The remaining non-prefix MA-1 disjointness argument (that tweakable hashes with a 48-byte zero block and `PRF_msg` HMAC inputs do not collide with LMS inputs) remains a paper check (A3).
 
 **Satisfiability of hypotheses.**
 - No row exhibits a `WalletAdversary` with `WalletReleased` that issues a restore. No row exhibits a `CapAdversary`
@@ -2012,22 +2031,9 @@ the `PqWallet` root instead, because proof modules use their definitions, as are
 `Wallet.PQ.Kat.SlhFloor` is imported by the `PqWalletAxioms` modules.
 
 **Byte level and encodings.**
-- **Whitelist.** The exported LMS verify (`abiLmsVerify` = `verifyBytes`) accepts all 20 RFC SHA-256 N32 sets:
-  h ∈ {5, 10, 15, 20, 25} and lw ∈ {1, 2, 4, 8}.
-  - The MA-1 rule (Part II §3.2) separates hash domains only for h ≤ 10 and p ≤ 83.
-  - A key at H15, H20 or H25, or at W1 or W2, accepted through this export would fall outside MA-1.
-  - The whitelisted verifier `verifyBip` is characterised but not exported. The whitelist depends on `check:pqk` (A11).
-  - Using the export as the lock verifier without `check:pqk` leaves MA-1. The artefact's LMS verify export is not a
-    drop-in lock verifier (Part II §2.8).
-- The digest export hashes any 56-byte and any 32-byte input. Its refusal of wrong lengths is [executed] only.
-- No negative vector on the checked artefact presents a valid signature under one real key against a different real
-  public key, at either the LMS export or the SLH export.
-- No negative vector on the checked artefact flips the message at the deployed LMS export. Message flips there are
-  covered only through the HSS wrapper. At the SLH export, `Wallet.PQ.ABI.SlhKat` has one flipped-message row.
-- The SLH-DSA rejects are the rows of `Wallet.PQ.ABI.SlhKat` (flipped signature byte, flipped public-key byte, truncated
-  signature, flipped message byte), the flipped-signature guard of `Wallet.PQ.Kat.Slh128s`, and the length rows. No
-  external (NIST) SLH-DSA KAT runs in the checked artefact.
-- The pq-bytes canonicality rule (Part II §2.7) has no Lean statement.
+- **Legacy vs. hardened exports.** Legacy `wallet_pq_lms_verify` (`abiLmsVerify` = `verifyBytes`) accepts all 20 RFC SHA-256 N32 sets (`h ∈ {5, 10, 15, 20, 25}`, `lw ∈ {1, 2, 4, 8}`) and legacy `wallet_pq_pqk_digests` (`abiPqkDigests`) hashes arbitrary 56-byte and 32-byte inputs without MA-1 or whitelist checks. Production callers should use the hardened exports in `HardenedABI.lean` (`wallet_pq_lms_verify_bip`, `wallet_pq_or_verify`, `wallet_pq_pqk_digests_nock`, `wallet_pq_keygen_nock`, `wallet_pq_lms_sign_nock`, `wallet_pq_lms_sign_pqk_nock`), which enforce the `H5`/`H10` W4 whitelist and MA-1 checks in Lean; consensus still enforces Part II §4.3 independently (A11).
+- Official NIST FIPS 205 ACVP `SLH-DSA-SHA2-128s` pure empty-context vectors (`tcId=159`, `471`, `266`), cross-key negative vectors (valid LMS and SLH-DSA signatures tested against a different real public key), and an LMS message-flip check run in the compiled executable `lake exe slh_kat` (`Wallet.PQ.ABI.SlhKat`, outside the default build).
+- Canonical `pq-bytes` (`pack7` / `unpack7` / `unpack7Canonical` and `pqBytesCanon`) is proved in Part II §2.7 (`OrByteTie.lean`); consensus noun-level framing around `pq-bytes` remains governed by A11.
 - **Verifier differential.**
   - [executed] On a 66-row corpus of N32 RFC 8554 cases, an independent C++ verifier restricted to the H5/H10 W4
     whitelist agreed with the Lean verifier plus the whitelist on all 66 rows, with 0 disagreements. The Lean verdicts
@@ -2070,7 +2076,7 @@ probabilistic-computation framework and the formal SLH-DSA (FIPS 205) developmen
 post-quantum code lives in the namespace `Wallet.PQ`, and the canonical Tip5 digest code in
 `NockchainTx.Tip5Canon`.
 
-The package holds 151 Lean files: 133 modules under `Wallet/PQ/`; 15 supporting modules (`Nock/Jam.lean`,
+The package holds 155 Lean files: 137 modules under `Wallet/PQ/`; 15 supporting modules (`Nock/Jam.lean`,
 `Nock/Tree.lean`, eight `NockchainTx/` modules, `Wallet/Bytes/Codec.lean`, `Wallet/Keys/Hash.lean`,
 `Wallet/SigScheme.lean`, `Wallet/Tip5.lean` and `Wallet/Tip5Bridge.lean`); and the three root files `PqWallet.lean`
 (which imports every proof and definition module plus proof-referenced KATs; standalone KATs live in `PqWalletKat`),
@@ -2083,7 +2089,7 @@ A Lean declaration's namespace does not tell which file holds it: the `Wallet.PQ
 files under `Wallet/PQ/`. To find the file of a name from Appendix A, search for the last component of the name, for
 example `grep -rn "lms_euf_cma_det_memoCounter" --include='*.lean' Wallet`. The `#print axioms` rows are in the
 `Axioms*` modules: `Wallet/PQ/Axioms*.lean`, `Wallet/PQ/Sec/Axioms*.lean`, `Wallet/PQ/Wallet/Axioms*.lean`, and
-`Wallet/PQ/ABI/ABIAxioms.lean` and `Wallet/PQ/ABI/SlhABIAxioms.lean`.
+`Wallet/PQ/ABI/ABIAxioms.lean`, `Wallet/PQ/ABI/SlhABIAxioms.lean` and `Wallet/PQ/ABI/OrByteTieAxioms.lean`.
 
 | Group | Contents |
 |---|---|
@@ -2100,14 +2106,14 @@ example `grep -rn "lms_euf_cma_det_memoCounter" --include='*.lean' Wallet`. The 
 #### 9.2 How to check
 
 **Counts.**
-- The package has 42 `Axioms*` modules, with one `#print axioms X` line per row: 875 lines in total (819 distinct declarations; a name that is
-  printed in more than one module counts once per line). `PqWalletAxioms.lean` imports all 42.
-- Appendix A lists the 185 names that this document cites; each has a row among the 875 lines. The file
-  `map/theorem-map-pq.tsv` of this bundle has one line per Appendix A name (185 lines after its header),
+- The package has 43 `Axioms*` modules, with one `#print axioms X` line per row: 968 lines in total (912 distinct declarations; a name that is
+  printed in more than one module counts once per line). `PqWalletAxioms.lean` imports all 43 (42 core modules plus `Wallet.PQ.ABI.OrByteTieAxioms` covering `HardenedABI.lean`, `BipWhitelist.lean`, `OrByteTie.lean`, and `Signer.pqkTxMsg`).
+- Appendix A lists the 241 names that this document cites; each has a row among the 968 lines. The file
+  `map/theorem-map-pq.tsv` of this bundle has one line per Appendix A name (241 lines after its header),
   with the columns name, tier, axioms, axioms module (`Wallet.PQ.` stripped and `/` written as `_`) and the section of this document
-  that cites it. An empty `axioms` field means that the row reads "does not depend on any axioms" (6 of the 185). So
-  875 counts the `#print axioms` lines of the package, and 185 counts the names that the document cites.
-- `Wallet/Tip5Bridge.lean` has a further 20 `#print axioms` lines outside the 42 modules (895 lines in the package in
+  that cites it. An empty `axioms` field means that the row reads "does not depend on any axioms" (6 of the 241). So
+  968 counts the `#print axioms` lines of the package, and 241 counts the names that the document cites.
+- `Wallet/Tip5Bridge.lean` has a further 20 `#print axioms` lines outside the 43 modules (988 lines in the package in
   all). None of these 20 names is cited by this document.
 
 **How to reproduce.** Work in `packages/pq/` (the directory holding `lakefile.toml`).
@@ -2121,7 +2127,7 @@ example `grep -rn "lms_euf_cma_det_memoCounter" --include='*.lean' Wallet`. The 
    lake exe cache get
    ```
 
-2. **Build.** To verify all proofs and all 42 axioms modules without elaborating the slow interpreted signing `#guard`s
+2. **Build.** To verify all proofs and all 43 axioms modules without elaborating the slow interpreted signing `#guard`s
    in `PqWalletKat` (such as `Wallet.PQ.Kat.BipS2` and `Wallet.PQ.Kat.Signer`), run:
 
    ```bash
@@ -2132,7 +2138,7 @@ example `grep -rn "lms_euf_cma_det_memoCounter" --include='*.lean' Wallet`. The 
    `lakefile.toml` (`PqWallet`, `PqWalletAxioms`, `PqWalletKat`, `Nock`, `NockchainTx`, `Wallet`). A failing `#guard`
    fails the build, and so does any `sorry` in `Nock` and `NockchainTx`, which treat warnings as errors.
 
-3. **Rows.** Axiom rows are emitted during elaboration. Elaborate each of the 42 modules imported by
+3. **Rows.** Axiom rows are emitted during elaboration. Elaborate each of the 43 modules imported by
    `PqWalletAxioms.lean`, saving one file per module under `rows-mine/` (stem = path below `Wallet/PQ/` with `/`
    replaced by `_`, matching the `axioms_module` column of `map/theorem-map-pq.tsv`):
 
@@ -2144,7 +2150,7 @@ example `grep -rn "lms_euf_cma_det_memoCounter" --include='*.lean' Wallet`. The 
    done
    ```
 
-4. **Expected output.** `cat rows-mine/*.txt | wc -l` prints `875`, the axiom list is a subset of
+4. **Expected output.** `cat rows-mine/*.txt | wc -l` prints `968`, the axiom list is a subset of
    `{Classical.choice, Quot.sound, propext}`, and `sorryAx` / `ofReduceBool` appear `0` times:
 
    ```bash
@@ -2220,7 +2226,7 @@ proofs term for term has not been checked.
 
 ### Appendix A. Claim index ([kernel], [kernel, in the model] and [kernel, by name] claims, exact Lean names)
 
-Every name below has a `#print axioms` row in the artefact and is cited in the body. There are 185 names. Two of them,
+Every name below has a `#print axioms` row in the artefact and is cited in the body. There are 241 names. Two of them,
 `Wallet.PQ.OrSlh.slhSU` and `Wallet.PQ.OrSlhMa1.ma1PkSeedDist`, are definitions, not theorems: they are listed so that
 their rows (which show the axioms of the definitions) can be found, and they are not claims.
 
@@ -2427,6 +2433,64 @@ their rows (which show the axioms of the definitions) can be found, and they are
 - `Wallet.PQ.RestoreWitness3.x1_signDeep`
 - `Wallet.PQ.RestoreWitness3.x1_viewHonest`
 
+**Hardened ABI, OR byte-tie, canonical `pq-bytes`, and MA-1 / KDF lemmas**
+- `Wallet.PQ.Signer.pqkTxMsg_length`
+- `Wallet.PQ.Signer.pqkMsg_ne_pqkTxMsg`
+- `Wallet.PQ.ABI.abiPqkTxMsg_eq`
+- `Wallet.PQ.ABI.abiPqkTxMsg_noncanon`
+- `Wallet.PQ.ABI.abiPqkTxMsg_bad`
+- `Wallet.PQ.ABI.abiPqkTxMsg_length`
+- `Wallet.PQ.ABI.abiPqkTxMsg_bytes`
+- `Wallet.PQ.ABI.abiPqkMsg_ne_abiPqkTxMsg`
+- `Wallet.PQ.ABI.abiPqkDigestsNock_eq`
+- `Wallet.PQ.ABI.abiPqkDigestsNock_refuse_size`
+- `Wallet.PQ.ABI.abiPqkDigestsNock_refuse_bip`
+- `Wallet.PQ.ABI.abiPqkDigestsNock_refuse_ma1`
+- `Wallet.PQ.ABI.pqBytesCanon_pack7`
+- `Wallet.PQ.ABI.unpack7_pack7`
+- `Wallet.PQ.ABI.pack7_of_unpack7`
+- `Wallet.PQ.ABI.pqBytesCanon_iff_unpack7`
+- `Wallet.PQ.ABI.unpack7Canonical_pack7`
+- `Wallet.PQ.ABI.pack7_of_unpack7Canonical`
+- `Wallet.PQ.ABI.pqBytesCanon_iff_unpack7Canonical`
+- `Wallet.PQ.ABI.abiLmsVerifyBip_eq`
+- `Wallet.PQ.ABI.abiLmsVerifyBip_iff_sets`
+- `Wallet.PQ.ABI.abiSlotUsableNock_eq`
+- `Wallet.PQ.ABI.abiSlotUsableNock_bad_seed`
+- `Wallet.PQ.ABI.abiNextUsableIdxNock_some`
+- `Wallet.PQ.ABI.abiNextUsableIdxNock_none`
+- `Wallet.PQ.ABI.abiNextUsableIdxNock_bad_seed`
+- `Wallet.PQ.ABI.abiKeygenNock_eq`
+- `Wallet.PQ.ABI.abiKeygenNock_refuse_ma1`
+- `Wallet.PQ.ABI.abiKeygenNock_refuse_params`
+- `Wallet.PQ.ABI.abiKeygenNock_refuse_seed`
+- `Wallet.PQ.ABI.abiLmsSignNock_eq`
+- `Wallet.PQ.ABI.abiLmsSignNock_refuse_ma1`
+- `Wallet.PQ.ABI.abiLmsSignNock_refuse_q`
+- `Wallet.PQ.ABI.abiLmsSignNock_refuse_params`
+- `Wallet.PQ.ABI.abiLmsSignNock_refuse_seed`
+- `Wallet.PQ.ABI.abiLmsSignPqkNock_perInput_eq`
+- `Wallet.PQ.ABI.abiLmsSignPqkNock_txWide_eq`
+- `Wallet.PQ.ABI.abiLmsSignPqkNock_refuse_mode`
+- `Wallet.PQ.ABI.abiLmsSignPqkNock_refuse_bad_len`
+- `Wallet.PQ.ABI.abiLmsSignPqkNock_refuse_noncanon`
+- `Wallet.PQ.ABI.abiOrVerify_eq`
+- `Wallet.PQ.ABI.verifyOrBytes_iff`
+- `Wallet.PQ.ABI.verifyOrBytes_iff_decoded`
+- `Wallet.PQ.ABI.abiOrVerify_badBranch`
+- `Wallet.PQ.ABI.verifyOrLockBytes_iff`
+- `Wallet.PQ.ABI.hmacSha512_length`
+- `Wallet.PQ.ABI.slhPkSeed_kdfOut_length`
+- `Wallet.PQ.ABI.lmsKeyOf_seed_uncond`
+- `Wallet.PQ.ABI.ma1Reject_iff`
+- `Wallet.PQ.ABI.ma1Reject16_iff`
+- `Wallet.PQ.ABI.ma1Reject16_short`
+- `Wallet.PQ.ABI.ma1Reject_false_disjoint`
+- `Wallet.PQ.ABI.slotUsable_eq_ma1RejectW16`
+- `Wallet.PQ.ABI.nextUsableIdx_minimal`
+- `Wallet.PQ.ABI.nextUsableIdx_ge_2_32`
+- `Wallet.PQ.ABI.nextUsableIdx_none_complete`
+
 ### Appendix B. Non-proposed variants: LMS over Tip5
 
 These parameter sets use Tip5 as the LMS hash, with n = 40 and W4 (p = 83). They are not in the proposed whitelist,
@@ -2512,7 +2576,7 @@ Everything below is run independently inside each package directory (`packages/p
    ```
 
 3. **Build.**
-   - **`packages/pq/`** — verify all proof modules and all 42 axioms modules (skipping slow interpreted LMS signing `#guard`s such as `Wallet.PQ.Kat.BipS2` and `Wallet.PQ.Kat.Signer` in `PqWalletKat`):
+   - **`packages/pq/`**: verify all proof modules and all 43 axioms modules (skipping slow interpreted LMS signing `#guard`s such as `Wallet.PQ.Kat.BipS2` and `Wallet.PQ.Kat.Signer` in `PqWalletKat`):
 
      ```bash
      lake build PqWallet PqWalletAxioms
@@ -2528,7 +2592,7 @@ Everything below is run independently inside each package directory (`packages/p
 
    A failing `#guard` fails the build, as does any `sorry` in `Nock` and `NockchainTx` (which compile with `warningAsError = true`). Optional targets outside the default builds:
    - In `packages/cheetah/`: `lake build wallet-verify wallet-verify-tx` builds the two verifier executables.
-   - In `packages/pq/`: `lake build PqWalletKatSlh` runs the SLH-DSA-SHA2-128s signing KAT (~22 minutes; one interpreted signature), and `lake exe slh_kat` compiles and runs the SLH-DSA verify KAT, exiting with status `1` on any failure (note: the first native link compiles transitive Mathlib/Batteries `.c.o` object files).
+   - In `packages/pq/`: `lake build PqWalletKatSlh` runs the SLH-DSA-SHA2-128s signing KAT (~22 minutes; one interpreted signature), and `lake exe slh_kat` compiles and runs the NIST ACVP SLH-DSA-SHA2-128s, cross-key negative, hardened ABI, and `pqkMsg` / `pqkTxMsg` KAT suite (also supporting `--diff-kv <file>` for external cross-implementation verification), exiting with status `1` on any failure (note: the first native link compiles transitive Mathlib/Batteries `.c.o` object files).
 
 4. **Axioms rows.** Rows are printed during elaboration. Elaborate each module imported by the root axioms file and write one file per module under `rows-mine/` (stem = module path with `/` written as `_`, without `.lean`; for `packages/pq/`, strip the leading `Wallet/PQ/` prefix first). `map/extract-rows.py` keeps only `'Name' depends on axioms: [...]` and `'Name' does not depend on any axioms` lines, joins wrapped output, and removes `file:line:col:` prefixes.
 
@@ -2556,7 +2620,7 @@ Everything below is run independently inside each package directory (`packages/p
 
    | Package | Axioms modules imported by root | `#print axioms` lines expected | Names cited and mapped |
    |---|---|---|---|
-   | `packages/pq/` | 42 | 875 (819 distinct declarations) | 185 (Part II, Appendix A) |
+   | `packages/pq/` | 43 | 968 (912 distinct declarations) | 241 (Part II, Appendix A) |
    | `packages/cheetah/` | 59 (+ root `CheetahWalletAxioms.lean`, 1 row) | 804 (720 distinct declarations; 803 from the 59 modules) | 83 mapped (84 indexed in Part I §5; 1 marked no-row) |
 
    Inside the package directory, check counts, axioms, and exact parity with the committed row directory (`rows-pq` or `rows-cheetah`):
@@ -2570,7 +2634,7 @@ Everything below is run independently inside each package directory (`packages/p
    done
    ```
 
-   The distinct axioms list contains at most `Classical.choice`, `Quot.sound`, and `propext`; the `sorryAx` / `ofReduceBool` count is `0`; and `diff` produces no output. *(`packages/pq/` also contains 20 uncited `#print axioms` lines in `Wallet/Tip5Bridge.lean`, outside the 42 axioms modules; the Part II total of 875 counts the 42 modules only.)*
+   The distinct axioms list contains at most `Classical.choice`, `Quot.sound`, and `propext`; the `sorryAx` / `ofReduceBool` count is `0`; and `diff` produces no output. *(`packages/pq/` also contains 20 uncited `#print axioms` lines in `Wallet/Tip5Bridge.lean`, outside the 43 axioms modules; the Part II total of 968 counts the 43 modules only.)*
 
 6. **Source check.** Inside a package directory (`--exclude-dir=.lake` omits fetched dependencies):
 
@@ -2592,6 +2656,6 @@ Everything below is run independently inside each package directory (`packages/p
    python3 map/check-map.py --selftest
    ```
 
-   `map/theorem-map-pq.tsv` contains 185 data rows and `map/theorem-map-cheetah.tsv` contains 83 data rows (`name`, `tier`, `axioms`, `axioms_module`, `spec_section`). Each map check verifies rules R1–R5 — every cited name has a row, every row stays within `{propext, Classical.choice, Quot.sound}`, maps match rows verbatim, every indexed claim is cited in its declared section, and every `[kernel…]`-tagged block references only indexed or known declarations — and exits with `check-map: OK` (matching `map/check-map-pq.out` and `map/check-map-cheetah.out`). `--selftest` runs all 21 mutation fixtures in `map/selftest/` and ends with `0 not caught`. To check against locally regenerated rows from step 4, replace `map/rows-pq` with `packages/pq/rows-mine` (and `map/rows-cheetah` with `packages/cheetah/rows-mine`).
+   `map/theorem-map-pq.tsv` contains 241 data rows and `map/theorem-map-cheetah.tsv` contains 83 data rows (`name`, `tier`, `axioms`, `axioms_module`, `spec_section`). Each map check verifies rules R1-R5 (every cited name has a row, every row stays within `{propext, Classical.choice, Quot.sound}`, maps match rows verbatim, every indexed claim is cited in its declared section, and every `[kernel…]`-tagged block references only indexed or known declarations) and exits with `check-map: OK` (matching `map/check-map-pq.out` and `map/check-map-cheetah.out`). `--selftest` runs all 21 mutation fixtures in `map/selftest/` and ends with `0 not caught`. To check against locally regenerated rows from step 4, replace `map/rows-pq` with `packages/pq/rows-mine` (and `map/rows-cheetah` with `packages/cheetah/rows-mine`).
 
 8. **Not reproducible from the packages.** Results marked as produced outside Lean (the independent Rust, Python, C, and C++ implementations, the host test, `dudect`, `valgrind`, the Hoon engine runs, `Wallet.PQ.ABI.Kat`, and Part I's closure scan) come from harnesses not shipped in `packages/`. Their Lean sides (pinned vectors and `#guard` lines) run during the Lean build; the external harnesses do not.

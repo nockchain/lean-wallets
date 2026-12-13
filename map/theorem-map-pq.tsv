@@ -184,3 +184,59 @@ Wallet.PQ.RestoreWitness3.good2_viewHonest	kernel	Classical.choice, Quot.sound, 
 Wallet.PQ.RestoreWitness3.badPick_not_fresh	kernel	propext	AxiomsKeyCap	6.2 Model results
 Wallet.PQ.RestoreWitness3.x1_signDeep	kernel	propext	AxiomsKeyCap	6.2 Model results
 Wallet.PQ.RestoreWitness3.x1_viewHonest	kernel	Classical.choice, Quot.sound, propext	AxiomsKeyCap	6.2 Model results
+Wallet.PQ.Signer.pqkTxMsg_length	kernel	Quot.sound, propext	ABI_OrByteTieAxioms	2.5 The signed message
+Wallet.PQ.Signer.pqkMsg_ne_pqkTxMsg	kernel	Quot.sound, propext	ABI_OrByteTieAxioms	2.5 The signed message
+Wallet.PQ.ABI.abiPqkTxMsg_eq	kernel	Quot.sound, propext	ABI_OrByteTieAxioms	2.5 The signed message
+Wallet.PQ.ABI.abiPqkTxMsg_noncanon	kernel	Quot.sound, propext	ABI_OrByteTieAxioms	2.5 The signed message
+Wallet.PQ.ABI.abiPqkTxMsg_bad	kernel	propext	ABI_OrByteTieAxioms	2.5 The signed message
+Wallet.PQ.ABI.abiPqkTxMsg_length	kernel	Quot.sound, propext	ABI_OrByteTieAxioms	2.5 The signed message
+Wallet.PQ.ABI.abiPqkTxMsg_bytes	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.5 The signed message
+Wallet.PQ.ABI.abiPqkMsg_ne_abiPqkTxMsg	kernel	Quot.sound, propext	ABI_OrByteTieAxioms	2.5 The signed message
+Wallet.PQ.ABI.abiPqkDigestsNock_eq	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.7 Public-key hashes, lock root and first-name
+Wallet.PQ.ABI.abiPqkDigestsNock_refuse_size	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.7 Public-key hashes, lock root and first-name
+Wallet.PQ.ABI.abiPqkDigestsNock_refuse_bip	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.7 Public-key hashes, lock root and first-name
+Wallet.PQ.ABI.abiPqkDigestsNock_refuse_ma1	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.7 Public-key hashes, lock root and first-name
+Wallet.PQ.ABI.pqBytesCanon_pack7	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.7 Public-key hashes, lock root and first-name
+Wallet.PQ.ABI.unpack7_pack7	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.7 Public-key hashes, lock root and first-name
+Wallet.PQ.ABI.pack7_of_unpack7	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.7 Public-key hashes, lock root and first-name
+Wallet.PQ.ABI.pqBytesCanon_iff_unpack7	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.7 Public-key hashes, lock root and first-name
+Wallet.PQ.ABI.unpack7Canonical_pack7	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.7 Public-key hashes, lock root and first-name
+Wallet.PQ.ABI.pack7_of_unpack7Canonical	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.7 Public-key hashes, lock root and first-name
+Wallet.PQ.ABI.pqBytesCanon_iff_unpack7Canonical	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.7 Public-key hashes, lock root and first-name
+Wallet.PQ.ABI.abiLmsVerifyBip_eq	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiLmsVerifyBip_iff_sets	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiSlotUsableNock_eq	kernel	Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiSlotUsableNock_bad_seed	kernel	Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiNextUsableIdxNock_some	kernel	Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiNextUsableIdxNock_none	kernel	Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiNextUsableIdxNock_bad_seed	kernel	Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiKeygenNock_eq	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiKeygenNock_refuse_ma1	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiKeygenNock_refuse_params	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiKeygenNock_refuse_seed	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiLmsSignNock_eq	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiLmsSignNock_refuse_ma1	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiLmsSignNock_refuse_q	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiLmsSignNock_refuse_params	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiLmsSignNock_refuse_seed	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiLmsSignPqkNock_perInput_eq	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiLmsSignPqkNock_txWide_eq	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiLmsSignPqkNock_refuse_mode	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiLmsSignPqkNock_refuse_bad_len	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiLmsSignPqkNock_refuse_noncanon	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiOrVerify_eq	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.verifyOrBytes_iff	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.verifyOrBytes_iff_decoded	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiOrVerify_badBranch	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.verifyOrLockBytes_iff	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.hmacSha512_length	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	3.1 KDF
+Wallet.PQ.ABI.slhPkSeed_kdfOut_length	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	3.1 KDF
+Wallet.PQ.ABI.lmsKeyOf_seed_uncond	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	3.1 KDF
+Wallet.PQ.ABI.ma1Reject_iff	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	3.2 Slots and the MA-1 key rule
+Wallet.PQ.ABI.ma1Reject16_iff	kernel	Quot.sound, propext	ABI_OrByteTieAxioms	3.2 Slots and the MA-1 key rule
+Wallet.PQ.ABI.ma1Reject16_short	kernel	Quot.sound, propext	ABI_OrByteTieAxioms	3.2 Slots and the MA-1 key rule
+Wallet.PQ.ABI.ma1Reject_false_disjoint	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	3.2 Slots and the MA-1 key rule
+Wallet.PQ.ABI.slotUsable_eq_ma1RejectW16	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	3.2 Slots and the MA-1 key rule
+Wallet.PQ.ABI.nextUsableIdx_minimal	kernel	Quot.sound, propext	ABI_OrByteTieAxioms	3.2 Slots and the MA-1 key rule
+Wallet.PQ.ABI.nextUsableIdx_ge_2_32	kernel	Quot.sound, propext	ABI_OrByteTieAxioms	3.2 Slots and the MA-1 key rule
+Wallet.PQ.ABI.nextUsableIdx_none_complete	kernel	Quot.sound, propext	ABI_OrByteTieAxioms	3.2 Slots and the MA-1 key rule

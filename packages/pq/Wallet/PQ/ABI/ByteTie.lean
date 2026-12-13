@@ -2,9 +2,11 @@
   Wallet.PQ.ABI.ByteTie — n = 32 SHA-256 instance of the width-generic wire layer.
   New file: no existing definition is edited; every copy of the decoder /
   encoder is tied to the generic one by an equality row.  Covers the SHA-256 n = 32
-  typecode sets (RFC 8554 Tables 1-2) only.  `verifyBip` is a Lean spec def.
+  typecode sets (RFC 8554 Tables 1-2) only. `verifyBip` is exported via
+  `wallet_pq_lms_verify_bip` in `Wallet.PQ.ABI.HardenedABI`.
 -/
 import Wallet.PQ.ABI.ABI
+import Wallet.PQ.ABI.BipWhitelist
 import Wallet.PQ.Wire
 import Wallet.PQ.LmsShape
 import Wallet.PQ.Kat.AcvpH5
@@ -341,13 +343,7 @@ theorem verifyBytes_lms_typecode_mismatch_w4 (pk sig msg : List UInt8)
   apply h
   rw [hsd, c1, show σ.lmsType = pub.lmsType from hs.1.trans e1.symm]
 
-/-! ### BIP whitelist (spec defs, not exported) -/
-
-/-- Eight-byte prefix check of the BIP whitelist: LMS H5 or H10 with LM-OTS W4 (type pairs (5,3), (6,3)). -/
-def bipAllowed (pk : List UInt8) : Bool :=
-  pk.take 8 == u32str 5 ++ u32str 3 || pk.take 8 == u32str 6 ++ u32str 3
-
-def verifyBip (pk sig msg : List UInt8) : Bool := bipAllowed pk && verifyBytes pk sig msg
+/-! ### BIP whitelist theorems (`bipAllowed` and `verifyBip` live in `Wallet.PQ.ABI.BipWhitelist`) -/
 
 theorem u32pair_eq (a b c d : ℕ) (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) (hc : c < 2 ^ 32) (hd : d < 2 ^ 32) :
     u32str a ++ u32str b = u32str c ++ u32str d ↔ a = c ∧ b = d := by
