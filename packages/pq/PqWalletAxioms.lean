@@ -1,5 +1,6 @@
 -- Aggregator: every `#print axioms` module under Wallet/PQ (rows appear when this file or each module is elaborated).
 import Wallet.PQ.ABI.ABIAxioms
+import Wallet.PQ.ABI.OrByteTieAxioms
 import Wallet.PQ.ABI.SlhABIAxioms
 import Wallet.PQ.Axioms
 import Wallet.PQ.AxiomsAlg

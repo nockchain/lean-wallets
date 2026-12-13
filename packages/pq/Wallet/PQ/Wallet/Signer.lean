@@ -84,16 +84,38 @@ theorem selfVerify_signDet (key : LmsKey) (q : ℕ) (hq : q < 2 ^ key.P.h) (msg 
 def tagBytes : List UInt8 :=
   [0x6e, 0x6f, 0x63, 0x6b, 0x63, 0x68, 0x61, 0x69, 0x6e, 0x2d, 0x70, 0x71, 0x6b, 0x2d, 0x76, 0x31]
 
+/-- `"nockchain-pqk-t1"`, 16 ASCII bytes (tx-wide deduplicated `%tx` domain tag). -/
+def txTagBytes : List UInt8 :=
+  [0x6e, 0x6f, 0x63, 0x6b, 0x63, 0x68, 0x61, 0x69, 0x6e, 0x2d, 0x70, 0x71, 0x6b, 0x2d, 0x74, 0x31]
+
 /-- `encode40([d0..d4]) = be8 d0 ‖ … ‖ be8 d4`: Lean's `digestBytes` -/
 def encode40 (limbs : List ℕ) : List UInt8 := Tip5Pack.digestBytes limbs
 
 /-- `msg = encode40(sig-hash) ‖ TAG`; `sighash` is the five limbs `d0..d4` of the Tip5 `sig-hash`. -/
 def pqkMsg (sighash : List ℕ) : List UInt8 := encode40 sighash ++ tagBytes
 
+/-- `txMsg = encode40(tx-sighash) ‖ TX_TAG`; `txSighash` is the five limbs `d0..d4` of `pqk-tx-sighash`. -/
+def pqkTxMsg (txSighash : List ℕ) : List UInt8 := encode40 txSighash ++ txTagBytes
+
 theorem tagBytes_length : tagBytes.length = 16 := rfl
+
+theorem txTagBytes_length : txTagBytes.length = 16 := rfl
 
 theorem pqkMsg_length (sighash : List ℕ) (h : sighash.length = 5) : (pqkMsg sighash).length = 56 := by
   simp [pqkMsg, encode40, digestBytes_length, h, tagBytes_length]
+
+theorem pqkTxMsg_length (txSighash : List ℕ) (h : txSighash.length = 5) : (pqkTxMsg txSighash).length = 56 := by
+  simp [pqkTxMsg, encode40, digestBytes_length, h, txTagBytes_length]
+
+/-- Per-input (`"nockchain-pqk-v1"`) and tx-wide (`"nockchain-pqk-t1"`) signing messages are strictly disjoint. -/
+theorem pqkMsg_ne_pqkTxMsg (a b : List ℕ) (ha : a.length = 5) (hb : b.length = 5) :
+    pqkMsg a ≠ pqkTxMsg b := by
+  intro h
+  have hea : (encode40 a).length = 40 := by simp [encode40, digestBytes_length, ha]
+  have heb : (encode40 b).length = 40 := by simp [encode40, digestBytes_length, hb]
+  have hdrop := congrArg (List.drop 40) h
+  rw [pqkMsg, pqkTxMsg, List.drop_left' hea, List.drop_left' heb] at hdrop
+  exact absurd hdrop (by decide)
 
 /-! ### RFC 8554 wire encoders -/
 

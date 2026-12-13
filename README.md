@@ -51,7 +51,7 @@ flowchart LR
     Lock["%2 Spending Lock<br/>Tip5 root commits to<br/>H(lms-pk) and H(slh-pk)"]
     LMS["Branch p — Primary (Stateful)<br/>LMS-SHA256-M32 / LMOTS-W4<br/>H5: 32 inputs · 2,348 B sig<br/>H10: 1,024 inputs · 2,508 B sig<br/>56 B pk · deterministic C_q (0xFFFD)"]
     SLH["Branch q — Fallback (Stateless)<br/>SLH-DSA-SHA2-128s (FIPS 205)<br/>Pure mode · empty context<br/>Used on seed restore & sweep<br/>32 B pk · 7,856 B sig"]
-    Msg["Signed Per-Input Payload (56 B)<br/>encode40(sig-hash) ‖ nockchain-pqk-v1"]
+    Msg["Signed Payload (56 B)<br/>Per-input: encode40(sig-hash) ‖ nockchain-pqk-v1<br/>Tx-wide: encode40(tx-sighash) ‖ nockchain-pqk-t1"]
 
     Seed --> KDF
     KDF --> LMS
@@ -72,32 +72,33 @@ flowchart LR
 | Classical EUF-CMA reduction, RFC 8554 byte-level verifier tie, and state/ROT trace models in Lean 4 | Machine-checked (`std3` axioms) | [`packages/pq`](packages/pq) · [Part II §§5–6](doc/CAMERA-READY.md#5-security-statements) |
 | Cheetah Schnorr ROM reductions, nonce-bias bounds (v1 & opt-in v2), and verifier stack proofs | Machine-checked (`std3` axioms) | [`packages/cheetah`](packages/cheetah) · [Part I §§1–2](doc/CAMERA-READY.md#1-scope-and-pin) |
 | Finalized consensus noun layout & canonical z-map rules for `%2` spends and `check:pqk` (with explicit typecode check) | Pending | Part II §4, §7 (A11) |
-| Production ABI hardening (export whitelisted `verifyBip`, unify `(pub, sig, msg)` argument order, enforce MA-1 on sign, pin KDF tag, decouple Mathlib from native ABI build) | Pending | Part II §2.8, §8 |
-| Official NIST FIPS 205 ACVP test vectors and 56-byte `pqkMsg` vectors for SLH-DSA, plus cross-key negative export vectors | Pending | Part II §2.3, §8 |
+| Production ABI hardening (exported whitelisted `wallet_pq_lms_verify_bip`, unified `(pub, sig, msg)` order, MA-1 checks on keygen/sign/digests, pinned `nockchain-pq-v1` KDF tag, slot-search exports, tx-wide signing framing) | Machine-checked (`std3` axioms) | [`HardenedABI.lean`](packages/pq/Wallet/PQ/ABI/HardenedABI.lean) · [`OrByteTie.lean`](packages/pq/Wallet/PQ/ABI/OrByteTie.lean) |
+| Official NIST FIPS 205 ACVP SLH-DSA-SHA2-128s vectors, cross-key negative vectors, and 56-byte `pqkMsg` / `pqkTxMsg` compiled KATs | Executed (`slh_kat`) | [`SlhKat.lean`](packages/pq/Wallet/PQ/ABI/SlhKat.lean) |
 | Audited external C SLH-DSA signer (hedged pure mode), persist-before-release wallet journal, and live-node integration / Hoon differential testing | Pending | Part II §§6.1, 7 (A7, A12, A17), 10 |
-| Composed byte-level OR-verifier proof, multi-key / ROT security composition, and formal `ma1Reject` / slot-minimality lemmas | Open research | Part II §8 |
+| Concrete byte-level OR-verifier characterization (`verifyOrBytes_iff`, `verifyOrLockBytes_iff`), canonical `pack7` `pq-bytes` bijection, and formal `ma1Reject` / slot-minimality / `hmacSha512_length` lemmas (concrete-to-ROM `deployedVerify` bridge remains open in §8) | Machine-checked (`std3` axioms) | [`OrByteTie.lean`](packages/pq/Wallet/PQ/ABI/OrByteTie.lean) |
+| Multi-key / ROT security composition and decoupling Mathlib from native C ABI linking | Open research | Part II §8 |
 
 ---
 
 ## Artifacts at a Glance
 
-Both packages pin Lean `v4.35.0`, `mathlib4` (`v4.35.0`, commit `56a00585`), and `VCVio` (commit `aae1c9cb`). Across every committed `#print axioms` output (`1,679` lines total), every declaration depends exclusively on a subset of Lean's three standard axioms — **`propext`**, **`Classical.choice`**, and **`Quot.sound`** (`std3`) — with **zero** custom `axiom` declarations, **zero** `sorryAx`, and **zero** `Lean.ofReduceBool`.
+Both packages pin Lean `v4.35.0`, `mathlib4` (`v4.35.0`, commit `56a00585`), and `VCVio` (commit `aae1c9cb`). Across every committed `#print axioms` output (`1,772` lines total), every declaration depends exclusively on a subset of Lean's three standard axioms (**`propext`**, **`Classical.choice`**, and **`Quot.sound`** (`std3`)) with **zero** custom `axiom` declarations, **zero** `sorryAx`, and **zero** `Lean.ofReduceBool`.
 
 | Property | Part II: Post-Quantum Lock | Part I: Cheetah Schnorr Wallet |
 |---|---|---|
 | Package path | [`packages/pq`](packages/pq) | [`packages/cheetah`](packages/cheetah) |
 | License | Apache-2.0 ([`LICENSE`](packages/pq/LICENSE), [`NOTICE`](packages/pq/NOTICE)) | Apache-2.0 ([`LICENSE`](packages/cheetah/LICENSE), [`NOTICE`](packages/cheetah/NOTICE)) |
-| Lean source files | 151 (133 under `Wallet/PQ/`) | 256 |
-| Axioms modules | 42 | 59 + root `CheetahWalletAxioms.lean` |
-| `#print axioms` rows | 875 (819 distinct declarations)\* | 804 (720 distinct declarations) |
-| Mapped headline claims | 185 ([`theorem-map-pq.tsv`](map/theorem-map-pq.tsv)) | 83 ([`theorem-map-cheetah.tsv`](map/theorem-map-cheetah.tsv))† |
+| Lean source files | 155 (137 under `Wallet/PQ/`) | 256 |
+| Axioms modules | 43 | 59 + root `CheetahWalletAxioms.lean` |
+| `#print axioms` rows | 968 (912 distinct declarations)\* | 804 (720 distinct declarations) |
+| Mapped headline claims | 241 ([`theorem-map-pq.tsv`](map/theorem-map-pq.tsv)) | 83 ([`theorem-map-cheetah.tsv`](map/theorem-map-cheetah.tsv))† |
 | Security model | Classical: standard-model LMS + classical ROM SLH-DSA-SHA2-128s | Classical ROM, relative to discrete log on `⟨g⟩` |
 | Effective primitive class | Hash-based (NIST Category 1, governed by SLH-DSA-128s) | Elliptic-curve Schnorr over `𝔽_{p⁶}` (classical) |
 | Default proof targets | `lake build PqWallet PqWalletAxioms` | `lake build CheetahWallet CheetahWalletAxioms` |
 | Full default build | `lake build` (also builds `PqWalletKat`) | `lake build` |
 | Optional targets | `lake exe slh_kat`, `lake build PqWalletKatSlh` (~22 min) | `lake build wallet-verify wallet-verify-tx` |
 
-\* `packages/pq/Wallet/Tip5Bridge.lean` prints 20 additional uncited lines outside the 42 axioms modules (none referenced by Part II).  
+\* `packages/pq/Wallet/Tip5Bridge.lean` prints 20 additional uncited lines outside the 43 axioms modules (none referenced by Part II).  
 † Part I §5 indexes 84 names; `NockchainTx.Cheetah.checkTyped_zero_empty` is marked `(no row)` (`[by reading]`) and excluded from the 83-row kernel map.
 
 ---
@@ -114,8 +115,8 @@ Every claim in [doc/CAMERA-READY.md](doc/CAMERA-READY.md) carries an explicit pr
 | MA-1 conditioned `PK.seed` | [`deployedOr_euf_cma_det_ma1`](packages/pq/Wallet/PQ/OrSlhMa1.lean#L52) | Instantiates the deployed OR headline with `PK.seed` drawn uniformly conditioned on `ma1RejectW = false` | `[kernel]` |
 | Memo-counter OR host | [`deployedOr_euf_cma_det_memo`](packages/pq/Wallet/PQ/OrMemo.lean#L166) | Discharges the LMS leaf-freshness hypothesis for the modelled byte-memoized counter wrapper | `[kernel]` |
 | LMS ↔ RFC 8554 equivalence | [`lmsVerify_eq_rfc`](packages/pq/Wallet/PQ/Lms.lean#L123) | Proof-level verifier equals the literal RFC 8554 Algorithms 6a/6b and 4b formulation | `[kernel]` |
-| Whitelisted LMS profile | [`verifyBip_iff_sets`](packages/pq/Wallet/PQ/ABI/ByteTie.lean#L390) | Characterizes `verifyBip` (spec def, not exported) as exact canonical `H5`/`H10` W4 acceptance (`56 B` pk; `2,348 B` or `2,508 B` sig) | `[kernel]` |
-| Byte-level LMS & SLH verifiers | [`verifyBytes_iff`](packages/pq/Wallet/PQ/ABI/ByteTie.lean#L90), [`slhVerifyBytes_iff_verifyPure`](packages/pq/Wallet/PQ/ABI/SlhByteTie.lean#L21) | Exact acceptance and canonical wire decoding for all 20 RFC SHA-256 N32 LMS sets and FIPS 205 pure empty-context SLH-DSA-SHA2-128s | `[kernel]` |
+| Whitelisted LMS profile & hardened ABI | [`verifyBip_iff_sets`](packages/pq/Wallet/PQ/ABI/ByteTie.lean#L386), [`verifyOrBytes_iff_decoded`](packages/pq/Wallet/PQ/ABI/OrByteTie.lean#L294) | Characterizes `verifyBip` (exported via `wallet_pq_lms_verify_bip`) and the hardened Nockchain C ABI exports (`HardenedABI.lean`) including canonical `H5`/`H10` W4 acceptance, MA-1 checks, `pack7` canonicality, and slot-search minimality | `[kernel]` |
+| Byte-level LMS & SLH verifiers | [`verifyBytes_iff`](packages/pq/Wallet/PQ/ABI/ByteTie.lean#L92), [`slhVerifyBytes_iff_verifyPure`](packages/pq/Wallet/PQ/ABI/SlhByteTie.lean#L21) | Exact acceptance and canonical wire decoding for all 20 RFC SHA-256 N32 LMS sets and FIPS 205 pure empty-context SLH-DSA-SHA2-128s | `[kernel]` |
 | Lean ABI specifications | [`abiKeygen_eq`](packages/pq/Wallet/PQ/ABI/ABIProofs.lean#L17), [`abiLmsSign_eq`](packages/pq/Wallet/PQ/ABI/ABIProofs.lean#L34), [`abiPqkMsg_eq`](packages/pq/Wallet/PQ/ABI/ABIProofs.lean#L69), [`abiPqkDigests_eq`](packages/pq/Wallet/PQ/ABI/ABIProofs.lean#L120) | Functional characterization of keygen, self-verified signing (status `0` on valid inputs), canonical 56-byte message framing, and 160-byte Tip5 lock digests | `[kernel]` |
 | Randomizer `C_q` & slot search | [`prfC_bytes`](packages/pq/Wallet/PQ/Sec/PrfC.lean#L23), [`nextUsableIdx_usable`](packages/pq/Wallet/PQ/Wallet/Kdf.lean#L97) | Domain-separated deterministic `C_q` under tag `0xFFFD` (disjoint from `0xFFFE`/`0xFFFF` and chains); soundness (`< 2³²`, usable, in-window) of slot search | `[kernel]` |
 | Restore-rotation trace safety | [`rot_key_leaves_nodup`](packages/pq/Wallet/PQ/RotCap.lean#L183) | No `(key, leaf)` pair repeats along modelled rotation (ROT) traces (trace-level only; not composed with EUF-CMA) | `[kernel]` |
@@ -160,10 +161,10 @@ Reviewers should inspect **Part I §4** (*Limits and non-claims*), **Part II §7
 - **Classical, non-tight, time-unbounded theorems.** Neither part provides QROM proofs or formal reductions on adversary running time. In Part II, the LMS bound expands to ~`2²¹` single-target PRE/UD terms at `H10`/`W4`, and the symbolic classical SLH-DSA-SHA2-128s ROM bound evaluates to `≈ 2⁻⁶³` at `qh = 2⁶⁴` and `≈ 2⁻⁴⁷` at `qh = 2⁸⁰, qs = 2¹⁰` (strictly above those powers of two; bracketed by `#guard`s in `Wallet.PQ.Kat.SlhFloor`).
 - **Category-1 ceiling & Tip5 trust (Part II).** Overall PQ lock security is bounded by the weaker branch (SLH-DSA-SHA2-128s, NIST Category 1). Public-key hashes, lock root, first-name, and `sig-hash` additionally depend on Tip5 resistance (A15).
 - **Stateful LMS discipline & permanent restore lock (Part II).** `sig-hash` is computed per input (`H5` allows 32 spent inputs per key; `H10` allows 1,024). Reusing a leaf on distinct bytes violates `LeafDistinct` / A7–A8 and breaks LMS unforgeability; restoring from seed permanently locks the LMS branch and requires spending via SLH-DSA to sweep into a fresh mnemonic.
-- **Part II ABI cautions.** `wallet_pq_lms_verify` exports the RFC-wide 20-set `verifyBytes`, **not** the MA-1-whitelisted `verifyBip`; callers must enforce the `H5`/`H10` W4 whitelist externally until consensus/ABI updates land. Argument order also differs between `wallet_pq_lms_verify(pub, msg, sig)` and `wallet_pq_slh_verify(pub, sig, msg)`, and `wallet_pq_lms_sign` does not re-check `slotUsable` (MA-1) or pin the caller-supplied KDF `tag`. SLH-DSA signing is not exported by Lean (A17).
+- **Part II ABI cautions.** Production callers should use the hardened Nockchain exports in [`HardenedABI.lean`](packages/pq/Wallet/PQ/ABI/HardenedABI.lean) (`wallet_pq_lms_verify_bip`, `wallet_pq_or_verify`, `wallet_pq_slot_usable_nock`, `wallet_pq_next_usable_idx_nock`, `wallet_pq_keygen_nock`, `wallet_pq_pqk_digests_nock`, `wallet_pq_lms_sign_nock`, `wallet_pq_lms_sign_pqk_nock`, `wallet_pq_pqk_tx_msg`) alongside `wallet_pq_slh_verify` and `wallet_pq_pqk_msg`. Legacy exports in [`ABI.lean`](packages/pq/Wallet/PQ/ABI/ABI.lean) (`wallet_pq_lms_verify(pub, msg, sig)`, `wallet_pq_lms_sign`) remain only for backwards compatibility and do not enforce the MA-1 whitelist or unified `(pub, sig, msg)` argument order. SLH-DSA signing is not exported by Lean (A17).
 - **Cheetah v1 deterministic-nonce cap (Part I).** Non-uniform reduction `trunc(Tip5(pk, m, sk)) mod n` (`3p` vs. `2p` preimages, total variation `< 0.037`) imposes a per-key signing cap on what the v1 proof implies: `0.527` bits lost per signature via max-ratio (`ρ ≈ 1.441`; floor reaches `1` at `qS = 362` for `qH = 2⁶⁴`), improved to `0.0249` bits per signature via Rényi divergence (`R₂ ≈ 1.0174`; kernel-checked squared-bound floor `< 1` up to `qS = 7,650` for `qH ≤ 2⁶⁴`). The opt-in v2 two-digest nonce removes this factor (not wire-identical to v1).
-- **Per-spend authorization & constant-time boundary (Part I).** Signatures authorize a single spend's `(seeds, fee)`, not the enclosing transaction; transaction verification is relative to a supplied `TxCtx`. Kernel proofs on `ctSign` establish *functional equality only* — side-channel claims rest exclusively on scoped, external `dudect` and `valgrind` harness runs.
-- **Unshipped external evidence.** Harnesses produced outside Lean — the Hoon engine, independent Rust/Python/C/C++ differential tools, `Wallet.PQ.ABI.Kat`, Part I's closure scan, `dudect`, and `valgrind` — are not bundled here; only their fixed vector tables and Lean `#guard` checks run during `lake build`. Likewise, `packages/pq` currently ships no official NIST FIPS 205 ACVP vector for SLH-DSA (only a single self-generated Python vector in `Kat/Slh128s.lean` and `ABI/SlhKat.lean`).
+- **Per-spend authorization & constant-time boundary (Part I).** Signatures authorize a single spend's `(seeds, fee)`, not the enclosing transaction; transaction verification is relative to a supplied `TxCtx`. Kernel proofs on `ctSign` establish *functional equality only*: side-channel claims rest exclusively on scoped, external `dudect` and `valgrind` harness runs.
+- **Unshipped external evidence.** Harnesses produced outside Lean (the Hoon engine, independent Rust/Python/C/C++ differential tools, `Wallet.PQ.ABI.Kat`, Part I's closure scan, `dudect`, and `valgrind`) are not bundled here; only their fixed vector tables and Lean `#guard` / compiled `slh_kat` checks run locally. Official NIST FIPS 205 ACVP `SLH-DSA-SHA2-128s` pure empty-context vectors (`tcId=159`, `471`, `266`) and cross-key negative vectors run in compiled `lake exe slh_kat` ([`SlhKat.lean`](packages/pq/Wallet/PQ/ABI/SlhKat.lean)).
 
 ---
 
@@ -180,9 +181,9 @@ Reviewers should inspect **Part I §4** (*Limits and non-claims*), **Part II §7
 │   ├── check-map.py          # Zero-dependency Python 3 theorem-map & provenance auditor (rules R1–R5)
 │   ├── extract-rows.py       # Extracts normalized `#print axioms` rows from Lean stdout/stderr
 │   ├── make-map.py           # Helper used to build TSV theorem maps from axiom rows
-│   ├── theorem-map-pq.tsv    # 185 mapped Part II kernel declarations
+│   ├── theorem-map-pq.tsv    # 241 mapped Part II kernel declarations
 │   ├── theorem-map-cheetah.tsv # 83 mapped Part I kernel declarations
-│   ├── rows-pq/              # 42 committed `#print axioms` logs (875 lines)
+│   ├── rows-pq/              # 43 committed `#print axioms` logs (968 lines)
 │   ├── rows-cheetah/         # 60 committed `#print axioms` logs (804 lines)
 │   └── selftest/             # 21 negative/positive mutation fixtures for check-map.py
 └── packages/
@@ -204,7 +205,7 @@ python3 map/check-map.py --part 1 doc/CAMERA-READY.md map/theorem-map-cheetah.ts
 python3 map/check-map.py --selftest
 ```
 
-Both map checks exit `0` with `check-map: OK`, and the self-test finishes with `selftest: 21 cases, 0 not caught`. *(Informational `WARN R4` lines — `warn=640` in Part II and `warn=9` in Part I — flag non-theorem definitions that emit `#print axioms` rows and are expected, not errors.)*
+Both map checks exit `0` with `check-map: OK`, and the self-test finishes with `selftest: 21 cases, 0 not caught`. *(Informational `WARN R4` lines (`warn=689` in Part II and `warn=9` in Part I) flag non-theorem definitions and unindexed helper rows that emit `#print axioms` output and are expected, not errors.)*
 
 ### 2. Toolchain and Mathlib cache
 
@@ -222,14 +223,14 @@ lake exe cache get
 **Part II (`packages/pq`):**
 
 ```bash
-# All proof modules and all 42 axioms modules (skips slow interpreted signing KATs in PqWalletKat)
+# All proof modules and all 43 axioms modules (skips slow interpreted signing KATs in PqWalletKat)
 lake build PqWallet PqWalletAxioms
 
 # Full default build (also executes PqWalletKat, including interpreted H5/H10 LMS signing in BipS2)
 lake build
 
 # Optional targets outside the default build
-lake exe slh_kat             # Compiled SLH-DSA verify KAT (first link builds transitive Mathlib .c.o files)
+lake exe slh_kat             # Compiled NIST ACVP SLH-DSA, cross-key negative, hardened ABI, and pqkMsg/pqkTxMsg KAT suite
 lake build PqWalletKatSlh    # Interpreted SLH-DSA-SHA2-128s sign KAT (~22 min)
 ```
 
@@ -245,7 +246,7 @@ lake build wallet-verify wallet-verify-tx
 
 ### 4. Re-extract `#print axioms` rows and check source text
 
-Run inside `packages/pq` (expect **42** files, **875** lines):
+Run inside `packages/pq` (expect **43** files, **968** lines):
 
 ```bash
 mkdir -p rows-mine
