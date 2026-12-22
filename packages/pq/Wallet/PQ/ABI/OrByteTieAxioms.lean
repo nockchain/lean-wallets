@@ -14,6 +14,7 @@ set_option autoImplicit false
 #print axioms Wallet.PQ.ABI.abiLmsVerifyBip
 #print axioms Wallet.PQ.ABI.slotUsableNockImpl
 #print axioms Wallet.PQ.ABI.abiSlotUsableNock
+#print axioms Wallet.PQ.ABI.maxSlotFuel
 #print axioms Wallet.PQ.ABI.nextUsableIdxNockImpl
 #print axioms Wallet.PQ.ABI.abiNextUsableIdxNock
 #print axioms Wallet.PQ.ABI.keygenNockImpl
@@ -36,6 +37,7 @@ set_option autoImplicit false
 #print axioms Wallet.PQ.ABI.abiSlotUsableNock_bad_seed
 #print axioms Wallet.PQ.ABI.abiNextUsableIdxNock_some
 #print axioms Wallet.PQ.ABI.abiNextUsableIdxNock_none
+#print axioms Wallet.PQ.ABI.abiNextUsableIdxNock_bad_fuel
 #print axioms Wallet.PQ.ABI.abiNextUsableIdxNock_bad_seed
 #print axioms Wallet.PQ.ABI.abiKeygenNock_eq
 #print axioms Wallet.PQ.ABI.abiKeygenNock_refuse_ma1

@@ -290,8 +290,11 @@ def runKats : IO Unit := do
   let dig160 := abiPqkDigestsNock nockPk pk159
   let slotOk := abiSlotUsableNock seed64 0 0 == one
     && abiSlotUsableNock (ofList [1, 2]) 0 0 == zero
+    && abiNextUsableIdxNock seed64 0 0 1 == ofList (0 :: u32str 0)
     && abiNextUsableIdxNock seed64 0 0 64 == ofList (0 :: u32str 0)
-    && abiNextUsableIdxNock seed64 0 0 0 == ofList [4]
+    && abiNextUsableIdxNock seed64 0 0 0 == ofList [7]
+    && abiNextUsableIdxNock seed64 0 0 65 == ofList [7]
+    && abiNextUsableIdxNock seed64 0 0 (UInt32.ofNat (2 ^ 32 - 1)) == ofList [7]
     && abiNextUsableIdxNock seed64 0 (UInt32.ofNat (2 ^ 32 - 1)) 4 == ofList (0 :: u32str (2 ^ 32 - 1))
     && abiNextUsableIdxNock (ofList [1, 2]) 0 0 64 == ofList [3]
     && abiKeygenNock seed64 0 0 15 == ByteArray.empty

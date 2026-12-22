@@ -829,7 +829,7 @@ Equivalently, `pack(unpack(len, dat)) = (len, dat)` and `len = E`.
 
 #### 2.8 Exported functions (ABI)
 
-The Lean library exports six original functions in `Wallet.PQ.ABI` (five in `ABI.lean` plus `wallet_pq_slh_verify` in `SlhABI.lean`) and nine hardened Nockchain production exports in `Wallet.PQ.ABI` (`HardenedABI.lean`) over byte arrays (`ByteArray`; integers as `UInt32`, heights/flags as `UInt8`).
+The Lean library exports six original functions in `Wallet.PQ.ABI` (five in `ABI.lean` plus `wallet_pq_slh_verify` in `SlhABI.lean`) and eight hardened Nockchain production exports in `Wallet.PQ.ABI` (`HardenedABI.lean`) over byte arrays (`ByteArray`; integers as `UInt32`, heights/flags as `UInt8`).
 These are Lean 4 `@[export]` functions: their arguments and results are Lean `ByteArray` objects, not raw C pointers
 with lengths. A caller (C or Rust) needs a shim that builds and reads Lean `ByteArray` objects, and the Lean runtime
 must be initialised before the first call.
@@ -854,10 +854,10 @@ must be initialised before the first call.
 | `wallet_pq_lms_verify_bip` (`abiLmsVerifyBip`) | pub, sig, msg | 1 byte: 1 = valid under whitelisted `verifyBip` (`H5`/`H10` W4 only), 0 = invalid |
 | `wallet_pq_or_verify` (`abiOrVerify`) | branch (`0`=LMS, `1`=SLH), pub, sig, msg | 1 byte: 1 = valid under `verifyOrBytes`, 0 = invalid or unknown branch |
 | `wallet_pq_slot_usable_nock` (`abiSlotUsableNock`) | seed (64 B), acct, idx | 1 byte: 1 if `slotUsable` under `"nockchain-pq-v1"`, 0 if unusable or `seed.size ≠ 64` |
-| `wallet_pq_next_usable_idx_nock` (`abiNextUsableIdxNock`) | seed (64 B), acct, idx, fuel | `0 ‖ u32(i)` on success; `[4]` if no usable slot found in `fuel` / `< 2^32`; `[3]` if `seed.size ≠ 64` |
+| `wallet_pq_next_usable_idx_nock` (`abiNextUsableIdxNock`) | seed (64 B), acct, idx, fuel (`1..64`; wallets pass `64`) | `0 ‖ u32(i)` on success; `[4]` if no usable slot found in `fuel` / `< 2^32`; `[3]` if `seed.size ≠ 64`; `[7]` if `fuel = 0` or `fuel > 64` |
 | `wallet_pq_keygen_nock` (`abiKeygenNock`) | seed (64 B), acct, idx, h ∈ {5, 10} | 56-byte LMS pubkey if slot is MA-1 usable, else empty array |
 | `wallet_pq_pqk_digests_nock` (`abiPqkDigestsNock`) | LMS pk (56 B), SLH pk (32 B) | 160 bytes (Part II §2.7) iff sizes, `bipAllowed`, and `!ma1RejectW16` hold, else empty array |
-| `wallet_pq_lms_sign_nock` (`abiLmsSignNock`) | seed (64 B), acct, idx, h, q, msg | `0 ‖ sig` if MA-1 usable & `q < 2^h`; `[1]` if self-verify failed (unreachable by `abiLmsSignNock_eq`); `[2]` if `q ≥ 2^h`; `[3]` if bad `h` or seed length; `[4]` if slot fails MA-1 |
+| *(internal Lean helper `abiLmsSignNock`, not exported to C ABI)* | seed (64 B), acct, idx, h, q, msg | `0 ‖ sig` if MA-1 usable & `q < 2^h`; `[1]` if self-verify failed (unreachable by `abiLmsSignNock_eq`); `[2]` if `q ≥ 2^h`; `[3]` if bad `h` or seed length; `[4]` if slot fails MA-1 |
 | `wallet_pq_pqk_tx_msg` (`abiPqkTxMsg`) | tx-sighash (40 B) | 56-byte `encode40(tx-sighash) ‖ "nockchain-pqk-t1"`, or empty array |
 | `wallet_pq_lms_sign_pqk_nock` (`abiLmsSignPqkNock`) | seed (64 B), acct, idx, h, q, isTxWide (`0`/`1`), sh (40 B) | frames `abiPqkMsg` (`0`) or `abiPqkTxMsg` (`1`) and calls `abiLmsSignNock`; `[6]` if `isTxWide ∉ {0, 1}`; `[5]` if `sh` is wrong length or non-canonical |
 
@@ -875,8 +875,8 @@ must be initialised before the first call.
   - Binders: `(tag seed : ByteArray) (acct idx : UInt32) (h : UInt8) (P : LmsParams 32 × List UInt8)
     (hP : paramsOf h = some P) (hs : seed.size ≠ 64)`.
   - Conclusion: the empty array.
-- [kernel] `Wallet.PQ.ABI.abiSlotUsableNock_eq`, `Wallet.PQ.ABI.abiSlotUsableNock_bad_seed`, `Wallet.PQ.ABI.abiNextUsableIdxNock_some`, `Wallet.PQ.ABI.abiNextUsableIdxNock_none`, `Wallet.PQ.ABI.abiNextUsableIdxNock_bad_seed`, `Wallet.PQ.ABI.abiKeygenNock_eq`, `Wallet.PQ.ABI.abiKeygenNock_refuse_ma1`, `Wallet.PQ.ABI.abiKeygenNock_refuse_params`, and `Wallet.PQ.ABI.abiKeygenNock_refuse_seed`.
-  - Conclusions: characterize the hardened slot-usability, slot-search, and MA-1-gated keygen exports under the pinned tag `tagNockchain = "nockchain-pq-v1"`, including exact refusal outputs for wrong seed length, non-whitelisted height, exhausted fuel, and MA-1-rejected slots.
+- [kernel] `Wallet.PQ.ABI.abiSlotUsableNock_eq`, `Wallet.PQ.ABI.abiSlotUsableNock_bad_seed`, `Wallet.PQ.ABI.abiNextUsableIdxNock_some`, `Wallet.PQ.ABI.abiNextUsableIdxNock_none`, `Wallet.PQ.ABI.abiNextUsableIdxNock_bad_fuel`, `Wallet.PQ.ABI.abiNextUsableIdxNock_bad_seed`, `Wallet.PQ.ABI.abiKeygenNock_eq`, `Wallet.PQ.ABI.abiKeygenNock_refuse_ma1`, `Wallet.PQ.ABI.abiKeygenNock_refuse_params`, and `Wallet.PQ.ABI.abiKeygenNock_refuse_seed`.
+  - Conclusions: characterize the hardened slot-usability, slot-search (enforcing `1 ≤ fuel ≤ 64`, `maxSlotFuel = 64`), and MA-1-gated keygen exports under the pinned tag `tagNockchain = "nockchain-pq-v1"`, including exact refusal outputs for wrong seed length (`[3]`), bad fuel (`[7]`), non-whitelisted height, exhausted fuel (`[4]`), and MA-1-rejected slots.
 
 **LMS signing.**
 - [kernel] `Wallet.PQ.ABI.abiLmsSign_eq`.
@@ -2002,7 +2002,7 @@ Every assumption, and the place where it enters.
 
 **KDF and slots.**
 - The KDF has no security theorem (A5). (The KDF length hypothesis in `lmsKeyOf_seed` is discharged by `hmacSha512_length` and `lmsKeyOf_seed_uncond` in Part II §3.1; `nextUsableIdx` minimality and `none`-completeness, as well as `ma1Reject_iff` and 6-byte prefix disjointness `ma1Reject_false_disjoint`, are proved in Part II §3.2.)
-- The host policy `fuel = 64` is a caller argument to `wallet_pq_next_usable_idx_nock` rather than a hard-coded Lean constant.
+- `wallet_pq_next_usable_idx_nock` enforces `1 ≤ fuel ≤ 64` (`maxSlotFuel = 64`, status `[7]` otherwise); production wallets should pass `fuel = 64` consistently across creation and restore.
 - No single combined theorem states that distinct returned indices give distinct KDF messages; it follows directly from `nextUsableIdx_lt` and `toBE_four_injective` (Part II §3.2).
 - The remaining non-prefix MA-1 disjointness argument (that tweakable hashes with a 48-byte zero block and `PRF_msg` HMAC inputs do not collide with LMS inputs) remains a paper check (A3).
 
@@ -2031,7 +2031,7 @@ the `PqWallet` root instead, because proof modules use their definitions, as are
 `Wallet.PQ.Kat.SlhFloor` is imported by the `PqWalletAxioms` modules.
 
 **Byte level and encodings.**
-- **Legacy vs. hardened exports.** Legacy `wallet_pq_lms_verify` (`abiLmsVerify` = `verifyBytes`) accepts all 20 RFC SHA-256 N32 sets (`h ∈ {5, 10, 15, 20, 25}`, `lw ∈ {1, 2, 4, 8}`) and legacy `wallet_pq_pqk_digests` (`abiPqkDigests`) hashes arbitrary 56-byte and 32-byte inputs without MA-1 or whitelist checks. Production callers should use the hardened exports in `HardenedABI.lean` (`wallet_pq_lms_verify_bip`, `wallet_pq_or_verify`, `wallet_pq_pqk_digests_nock`, `wallet_pq_keygen_nock`, `wallet_pq_lms_sign_nock`, `wallet_pq_lms_sign_pqk_nock`), which enforce the `H5`/`H10` W4 whitelist and MA-1 checks in Lean; consensus still enforces Part II §4.3 independently (A11).
+- **Legacy vs. hardened exports.** Legacy `wallet_pq_lms_verify` (`abiLmsVerify` = `verifyBytes`) accepts all 20 RFC SHA-256 N32 sets (`h ∈ {5, 10, 15, 20, 25}`, `lw ∈ {1, 2, 4, 8}`) and legacy `wallet_pq_pqk_digests` (`abiPqkDigests`) hashes arbitrary 56-byte and 32-byte inputs without MA-1 or whitelist checks. Production callers should use the hardened exports in `HardenedABI.lean` (`wallet_pq_lms_verify_bip`, `wallet_pq_or_verify`, `wallet_pq_pqk_digests_nock`, `wallet_pq_keygen_nock`, `wallet_pq_lms_sign_pqk_nock`), which enforce the `H5`/`H10` W4 whitelist and MA-1 checks in Lean; consensus still enforces Part II §4.3 independently (A11).
 - Official NIST FIPS 205 ACVP `SLH-DSA-SHA2-128s` pure empty-context vectors (`tcId=159`, `471`, `266`), cross-key negative vectors (valid LMS and SLH-DSA signatures tested against a different real public key), and an LMS message-flip check run in the compiled executable `lake exe slh_kat` (`Wallet.PQ.ABI.SlhKat`, outside the default build).
 - Canonical `pq-bytes` (`pack7` / `unpack7` / `unpack7Canonical` and `pqBytesCanon`) is proved in Part II §2.7 (`OrByteTie.lean`); consensus noun-level framing around `pq-bytes` remains governed by A11.
 - **Verifier differential.**
@@ -2459,6 +2459,7 @@ their rows (which show the axioms of the definitions) can be found, and they are
 - `Wallet.PQ.ABI.abiSlotUsableNock_bad_seed`
 - `Wallet.PQ.ABI.abiNextUsableIdxNock_some`
 - `Wallet.PQ.ABI.abiNextUsableIdxNock_none`
+- `Wallet.PQ.ABI.abiNextUsableIdxNock_bad_fuel`
 - `Wallet.PQ.ABI.abiNextUsableIdxNock_bad_seed`
 - `Wallet.PQ.ABI.abiKeygenNock_eq`
 - `Wallet.PQ.ABI.abiKeygenNock_refuse_ma1`

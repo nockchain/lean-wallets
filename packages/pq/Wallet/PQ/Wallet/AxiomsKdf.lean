@@ -6,6 +6,10 @@ open Wallet.PQ.Kdf
 #print axioms ma1RejectW
 #print axioms slotUsable
 #print axioms nextUsableIdx
+#print axioms slotUsableWithRoot
+#print axioms nextUsableIdxWithRoot
+#print axioms slotUsableWithRoot_eq
+#print axioms nextUsableIdxWithRoot_eq
 #print axioms tc_lengths
 #print axioms lmsSeed_length
 #print axioms lmsI_length

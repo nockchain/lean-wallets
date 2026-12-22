@@ -4,6 +4,10 @@
 'Wallet.PQ.Kdf.ma1RejectW' depends on axioms: [propext]
 'Wallet.PQ.Kdf.slotUsable' depends on axioms: [propext, Quot.sound]
 'Wallet.PQ.Kdf.nextUsableIdx' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.Kdf.slotUsableWithRoot' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.Kdf.nextUsableIdxWithRoot' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.Kdf.slotUsableWithRoot_eq' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.Kdf.nextUsableIdxWithRoot_eq' depends on axioms: [propext, Quot.sound]
 'Wallet.PQ.Kdf.tc_lengths' does not depend on any axioms
 'Wallet.PQ.Kdf.lmsSeed_length' depends on axioms: [propext]
 'Wallet.PQ.Kdf.lmsI_length' depends on axioms: [propext, Quot.sound]

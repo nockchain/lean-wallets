@@ -2,12 +2,11 @@
   Wallet.PQ.ABI.HardenedABI: hardened production C ABI exports for Sige `%2` / `%pqk`:
     wallet_pq_lms_verify_bip(pub, sig, msg)                  = 1 byte: MA-1 whitelisted (H5/H10 W4 only), unified (pub, sig, msg) order.
     wallet_pq_slot_usable_nock(seed64, acct, idx)            = 1 byte: 1 iff seed.size = 64 and MA-1 accepts Nockchain slot (acct, idx), else 0.
-    wallet_pq_next_usable_idx_nock(seed64, acct, idx, fuel)  = status ‖ payload: [0] ‖ u32be(i) on success, [4] if none within fuel, [3] if seed.size ≠ 64.
+    wallet_pq_next_usable_idx_nock(seed64, acct, idx, fuel)  = status ‖ payload: [0] ‖ u32be(i) on success, [4] if none within fuel,
+                                                               [3] if seed.size ≠ 64, [7] if fuel = 0 or fuel > 64 (production wallets pass fuel = 64).
     wallet_pq_keygen_nock(seed64, acct, idx, h)              = 56-byte RFC pubkey; pins `tagNockchain` and refuses MA-1 rejected slots (empty on error).
     wallet_pq_pqk_digests_nock(lmsPub56, slhPub32)           = 160 bytes = H(lms) ‖ H(slh) ‖ lock root ‖ first-name; enforces sizes, `bipAllowed`, and `!ma1RejectW16`.
-    wallet_pq_lms_sign_nock(seed64, acct, idx, h, q, msg)    = status ‖ RFC sig (low-level raw-msg signer; prefer `wallet_pq_lms_sign_pqk_nock` in wallets);
-                                                               pins `tagNockchain` and enforces `slotUsable`
-                                                               (status 4 = MA-1 rejected slot, 3 = bad h/seed, 2 = q ≥ 2^h, 1 = self-verify, 0 = ok).
+    (internal helper `abiLmsSignNock`, NOT exported to C ABI; C callers must use `wallet_pq_lms_sign_pqk_nock`.)
     wallet_pq_lms_sign_pqk_nock(seed64, acct, idx, h, q, isTxWide, sighash40)
                                                              = status ‖ RFC sig; strict production Nockchain `%pqk` signer validating mode
                                                                (`isTxWide ∈ {0, 1}`, status 6 otherwise) AND canonical 40-byte Tip5 sighash
@@ -49,12 +48,17 @@ def slotUsableNockImpl (seed : ByteArray) (acct idx : UInt32) : ByteArray :=
 def abiSlotUsableNock (seed : ByteArray) (acct idx : UInt32) : ByteArray :=
   slotUsableNockImpl seed acct idx
 
+/-- Maximum allowed MA-1 slot-search fuel in the hardened ABI (matches the 64-slot spec). -/
+def maxSlotFuel : UInt32 := 64
+
 /-- Nockchain-pinned MA-1 slot search (`[0] ++ u32be(i)` on success, `[4]` if no usable slot within `fuel`,
-    `[3]` if `seed.size ≠ 64`). -/
+    `[3]` if `seed.size ≠ 64`, `[7]` if `fuel = 0` or `fuel > 64`). Hoists `pqRoot` outside the loop. -/
 def nextUsableIdxNockImpl (seed : ByteArray) (acct idx fuel : UInt32) : ByteArray :=
   if seed.size ≠ 64 then ofList [3]
+  else if fuel = 0 ∨ maxSlotFuel < fuel then ofList [7]
   else
-    match nextUsableIdx tagNockchain seed.data.toList acct.toNat idx.toNat fuel.toNat with
+    let root := pqRoot tagNockchain seed.data.toList
+    match nextUsableIdxWithRoot root acct.toNat idx.toNat fuel.toNat with
     | none => ofList [4]
     | some i => ofList (0 :: u32str i)
 
@@ -95,8 +99,8 @@ def pqkDigestsNockImpl (lmsPub slhPub : ByteArray) : ByteArray :=
 def abiPqkDigestsNock (lmsPub slhPub : ByteArray) : ByteArray :=
   pqkDigestsNockImpl lmsPub slhPub
 
-/-- Low-level Nockchain-pinned LMS raw-message signer enforcing MA-1 `slotUsable` before signing.
-    Prefer `wallet_pq_lms_sign_pqk_nock` in wallet callers so invalid sighashes never burn a leaf.
+/-- Internal low-level Nockchain-pinned LMS raw-message signer enforcing MA-1 `slotUsable` before signing.
+    Not exported to the C ABI; C/Rust wallet callers must use `wallet_pq_lms_sign_pqk_nock` so invalid sighashes never burn a leaf.
     Status byte: 0 = ok, 1 = self-verify failed, 2 = q ≥ 2^h, 3 = bad h or seed.size ≠ 64, 4 = MA-1 slot rejected. -/
 def signNockImpl (seed : ByteArray) (acct idx : UInt32) (h : UInt8) (q : UInt32) (msg : ByteArray) : ByteArray :=
   match paramsOf h with
@@ -110,7 +114,8 @@ def signNockImpl (seed : ByteArray) (acct idx : UInt32) (h : UInt8) (q : UInt32)
       let σ := lmsSignDet key q.toNat msg.data.toList
       if selfVerify key q.toNat msg.data.toList σ then ofList (0 :: encodeLmsSig σ) else ofList [1]
 
-@[export wallet_pq_lms_sign_nock]
+/-- Internal low-level Nockchain-pinned LMS raw-message signer (NOT exported to C ABI so callers
+    cannot accidentally sign unframed or empty messages; C callers must use `wallet_pq_lms_sign_pqk_nock`). -/
 def abiLmsSignNock (seed : ByteArray) (acct idx : UInt32) (h : UInt8) (q : UInt32) (msg : ByteArray) : ByteArray :=
   signNockImpl seed acct idx h q msg
 
