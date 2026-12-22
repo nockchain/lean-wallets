@@ -364,9 +364,10 @@ the section it cites.
   - Each [executed] claim names the Lean module whose `#guard` lines or `main` produce it, or says that it was
     produced outside Lean.
   - A `#guard` line runs compiled evaluation when its module is elaborated, and a failing guard fails elaboration.
-  - The default build builds three libraries: `PqWallet` (the proofs, which also import a few KAT modules, Part II §8),
-    `PqWalletAxioms` (the kernel rows) and `PqWalletKat` (most of the executed KATs and differentials). A `#guard` in
-    any of them runs during the default build.
+  - The default build builds six targets (`lakefile.toml`): three PQ libraries (`PqWallet`, which also imports a few KAT
+    modules, Part II §8; `PqWalletAxioms`, the kernel rows; and `PqWalletKat`, most of the executed KATs and
+    differentials) plus three support libraries (`Nock`, `NockchainTx`, `Wallet`). A `#guard` in any of them runs
+    during the default build.
   - Modules marked "run separately, not part of the default build" are not run by `lake build`. Two of them
     (`Wallet.PQ.Kat.Slh128s` and `Wallet.PQ.ABI.SlhKat`) ship in the package and are run by the commands in Part II §9.2. The
     third (`Wallet.PQ.ABI.Kat`) is not in the package. Their results are reported as they were obtained.
@@ -745,7 +746,7 @@ explicit binders for use in the deployed OR proof.
   - Binders: `(sh : ByteArray) (hs : sh.size ≠ 40)`.
   - Conclusion: `abiPqkMsg sh = ByteArray.empty`.
 
-**Transaction-wide signing payload.** For transactions deduplicating a single PQ signature across multiple inputs, the hardened ABI also frames a domain-separated 56-byte message `tx_msg = encode40(tx-sighash) ‖ "nockchain-pqk-t1"`, where the tag is the 16 ASCII bytes `6e 6f 63 6b 63 68 61 69 6e 2d 70 71 6b 2d 74 31` (`txTagBytes`).
+**Transaction-wide signing payload (reserved; not yet specified in consensus §4).** For future transactions deduplicating a single PQ signature across multiple inputs, the hardened ABI also frames a domain-separated 56-byte message `tx_msg = encode40(tx-sighash) ‖ "nockchain-pqk-t1"`, where the tag is the 16 ASCII bytes `6e 6f 63 6b 63 68 61 69 6e 2d 70 71 6b 2d 74 31` (`txTagBytes`). No consensus spend rule in Part II §4 defines `tx-sighash` or `%tx` deduplication yet; production `%2` wallets must use per-input `"nockchain-pqk-v1"` (`isTxWide = 0`) until a consensus specification activates tx-wide spends.
 - [kernel] `Wallet.PQ.Signer.pqkTxMsg_length`.
   - Binders: `(sighash : List ℕ) (h : sighash.length = 5)`.
   - Conclusion: `(pqkTxMsg sighash).length = 56`.
@@ -858,8 +859,8 @@ must be initialised before the first call.
 | `wallet_pq_keygen_nock` (`abiKeygenNock`) | seed (64 B), acct, idx, h ∈ {5, 10} | 56-byte LMS pubkey if slot is MA-1 usable, else empty array |
 | `wallet_pq_pqk_digests_nock` (`abiPqkDigestsNock`) | LMS pk (56 B), SLH pk (32 B) | 160 bytes (Part II §2.7) iff sizes, `bipAllowed`, and `!ma1RejectW16` hold, else empty array |
 | `wallet_pq_lms_sign_nock` (`abiLmsSignNock`) | seed (64 B), acct, idx, h, q, msg | `0 ‖ sig` if MA-1 usable & `q < 2^h`; `[1]` if self-verify failed (unreachable by `abiLmsSignNock_eq`); `[2]` if `q ≥ 2^h`; `[3]` if bad `h` or seed length; `[4]` if slot fails MA-1 |
-| `wallet_pq_pqk_tx_msg` (`abiPqkTxMsg`) | tx-sighash (40 B) | 56-byte `encode40(tx-sighash) ‖ "nockchain-pqk-t1"`, or empty array |
-| `wallet_pq_lms_sign_pqk_nock` (`abiLmsSignPqkNock`) | seed (64 B), acct, idx, h, q, isTxWide (`0`/`1`), sh (40 B) | frames `abiPqkMsg` (`0`) or `abiPqkTxMsg` (`1`) and calls `abiLmsSignNock`; `[6]` if `isTxWide ∉ {0, 1}`; `[5]` if `sh` is wrong length or non-canonical |
+| `wallet_pq_pqk_tx_msg` (`abiPqkTxMsg`) *(reserved; not yet in §4)* | tx-sighash (40 B) | 56-byte `encode40(tx-sighash) ‖ "nockchain-pqk-t1"`, or empty array |
+| `wallet_pq_lms_sign_pqk_nock` (`abiLmsSignPqkNock`) | seed (64 B), acct, idx, h, q, isTxWide (`0`=per-input / `1`=reserved), sh (40 B) | frames `abiPqkMsg` (`0`) or reserved `abiPqkTxMsg` (`1`) and calls `abiLmsSignNock`; `[6]` if `isTxWide ∉ {0, 1}`; `[5]` if `sh` is wrong length or non-canonical |
 
 **Keygen.**
 - [kernel] `Wallet.PQ.ABI.abiKeygen_eq`.
@@ -914,7 +915,7 @@ must be initialised before the first call.
   - Binders: `(pub sig msg : ByteArray) (h : pub.size ≠ 32 ∨ sig.size ≠ 7856)`.
   - Conclusion: `abiSlhVerify pub sig msg = ofList [0]`.
 - [kernel] `Wallet.PQ.ABI.abiOrVerify_eq`, `Wallet.PQ.ABI.verifyOrBytes_iff`, `Wallet.PQ.ABI.verifyOrBytes_iff_decoded`, `Wallet.PQ.ABI.abiOrVerify_badBranch`, and `Wallet.PQ.ABI.verifyOrLockBytes_iff`.
-  - Conclusions: characterize the concrete byte-level OR verifier (`wallet_pq_or_verify` / `verifyOrBytes`) dispatching branch `0` to whitelisted `verifyBip` and branch `1` to `slhVerifyBytes` (rejecting all other branch bytes), equate acceptance with canonical decoded LMS (`H5`/`H10` W4) or FIPS 205 pure SLH-DSA-SHA2-128s verification, and characterize `verifyOrLockBytes` which additionally checks `bipAllowed pkLms`, `!ma1RejectW16 (pkSlh.take 16)`, and Tip5 `lockRootV2` equality. (Scope note: these theorems characterize the concrete byte-level verifiers; a formal bridge from `verifyOrBytes` to the abstract ROM game `deployedVerify` remains open in Part II §8.)
+  - Conclusions: characterize the concrete byte-level OR verifier (`wallet_pq_or_verify` / `verifyOrBytes`) dispatching branch `0` to whitelisted `verifyBip` and branch `1` to `slhVerifyBytes` (rejecting all other branch bytes), equate acceptance with canonical decoded LMS (`H5`/`H10` W4) or FIPS 205 pure SLH-DSA-SHA2-128s verification, and characterize `verifyOrLockBytes`—an unexported Lean wallet-side predicate, neither a C ABI export nor a consensus single-branch verifier—which also checks `bipAllowed pkLms`, `!ma1RejectW16 (pkSlh.take 16)`, and Tip5 `lockRootV2` equality. (Scope note: these theorems characterize the concrete byte-level verifiers; a formal bridge from `verifyOrBytes` to the abstract ROM game `deployedVerify` remains open in Part II §8.)
 
 **Evidence.**
 - [executed] The LMS keygen and sign exports reproduce deterministic-C signatures from a separate Python
@@ -1173,7 +1174,7 @@ Rules:
      - `H(pk)` equals the key;
      - the pq-bytes are canonical (Part II §2.7) with the exact lengths of the whitelist (Part II §2.2);
      - signature verification runs last.
-- `sig-hash` is per input, so a transaction with n inputs on one LMS key consumes n leaves.
+- `sig-hash` is per input, so a transaction with n inputs on one LMS key consumes n leaves. The tx-wide `"nockchain-pqk-t1"` framing in Part II §2.5 (`wallet_pq_pqk_tx_msg` / `isTxWide = 1`) is reserved for a future consensus specification; §4 spend rules reject it.
 
 **Chain splits.** [assumption] (A16) After a chain split, a `%2` signature on a pre-split note is valid on both sides,
 exactly as a Schnorr signature is. This rests on `sig-hash` being the same on both sides. No consensus change is
@@ -1492,7 +1493,7 @@ they are used below. `getD 0` is "the value, or 0 when absent".
 - `lmsSlhOr h P optRand pkSeedDist := orAlgK ((lmsAlg h P).map (liftRom (hashSpec slhCore))) (slhS optRand pkSeedDist) (pol P) (msg₁ P)
   (msg₂ (P := P))`. `lmsSlhOrDet` is the same with `lmsAlgDet`.
 - `d₁ : LmsSig n` and `d₂` are fixed dummy signatures that the reductions output when A's forgery is on the other
-  branch. They do not appear in the bound.
+  branch. `d₂` does not appear in the bound; `d₁` is fixed and appears inside `leftK … A d₁` in the LMS reduction terms on the RHS.
 - `A.RomQueryBound qh qs`: along every path, A makes at most `qh` queries to the hash oracles and at most `qs` queries
   to the signing oracle (both branches). Hash queries made inside signing and verification are not counted in `qh`.
 - `IsQueryBound (A.main pk) [] (af P) (ac P)`: the leaf-freshness budget on LMS-branch signing queries. `af` and `ac`
