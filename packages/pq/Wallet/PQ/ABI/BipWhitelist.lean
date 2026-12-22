@@ -3,7 +3,7 @@
   whitelisted LMS byte verifier (`verifyBip`), kept free of `Kat.*` and `Tip5Canon` imports
   so production C ABI modules (`HardenedABI`) never transitively import test vectors.
 -/
-import Wallet.PQ.ABI.ABI
+import Wallet.PQ.ABI.ABICore
 set_option autoImplicit false
 
 namespace Wallet.PQ.ABI

@@ -14,10 +14,12 @@
                                                                (status 5 on bad length or limb ≥ P) BEFORE burning an LMS leaf.
     wallet_pq_pqk_tx_msg(txSighash40)                        = 56 bytes (= txSighash40 ‖ "nockchain-pqk-t1"), or empty on non-canonical/bad length.
     wallet_pq_or_verify(branch, pub, sig, msg)               = 1 byte: composed OR-lock verifier (branch 0 = verifyBip, branch 1 = slhVerifyBytes, else 0).
-  Import closure excludes Wallet.PQ.Hash.Tip5Canon and all Wallet.PQ.Kat.* modules (safe for production C ABI).
+  Import closure excludes Wallet.PQ.ABI.ABI (legacy footgun exports), Wallet.PQ.Hash.Tip5Canon,
+  and all Wallet.PQ.Kat.* modules (safe for production C ABI).
 -/
 import Wallet.PQ.ABI.BipWhitelist
 import Wallet.PQ.ABI.SlhABI
+import Wallet.PQ.ABI.PqkMsgABI
 set_option autoImplicit false
 
 namespace Wallet.PQ.ABI

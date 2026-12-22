@@ -829,14 +829,14 @@ Equivalently, `pack(unpack(len, dat)) = (len, dat)` and `len = E`.
 
 #### 2.8 Exported functions (ABI)
 
-The Lean library exports six original functions in `Wallet.PQ.ABI` (five in `ABI.lean` plus `wallet_pq_slh_verify` in `SlhABI.lean`) and nine hardened Nockchain production exports in `Wallet.PQ.ABI` (`HardenedABI.lean`) over byte arrays (`ByteArray`; integers as `UInt32`, heights/flags as `UInt8`).
+The Lean library exports six original functions in `Wallet.PQ.ABI` (four legacy exports in `ABI.lean`, `wallet_pq_pqk_msg` in `PqkMsgABI.lean`, and `wallet_pq_slh_verify` in `SlhABI.lean`) and nine hardened Nockchain production exports in `Wallet.PQ.ABI` (`HardenedABI.lean`) over byte arrays (`ByteArray`; integers as `UInt32`, heights/flags as `UInt8`).
 These are Lean 4 `@[export]` functions: their arguments and results are Lean `ByteArray` objects, not raw C pointers
 with lengths. A caller (C or Rust) needs a shim that builds and reads Lean `ByteArray` objects, and the Lean runtime
 must be initialised before the first call.
 
 **Warning: legacy argument order.** Legacy `wallet_pq_lms_verify` takes `(pub, msg, sig)`, whereas `wallet_pq_slh_verify` and all hardened verification exports (`wallet_pq_lms_verify_bip`, `wallet_pq_or_verify`) use unified `(pub, sig, msg)` order. Production callers should use the hardened Nockchain exports alongside `wallet_pq_slh_verify` and `wallet_pq_pqk_msg`.
 
-**Original exports (`ABI.lean` and `SlhABI.lean`; `wallet_pq_slh_verify` and `wallet_pq_pqk_msg` remain active production exports, while the other four are retained for backwards compatibility):**
+**Original exports (`ABI.lean`, `PqkMsgABI.lean`, and `SlhABI.lean`; `wallet_pq_slh_verify` and `wallet_pq_pqk_msg` are active production exports decoupled from `ABI.lean`; the other four remain in `ABI.lean` for backwards compatibility only):**
 
 | Export | Inputs | Output |
 |---|---|---|
@@ -844,7 +844,7 @@ must be initialised before the first call.
 | `wallet_pq_lms_sign` (`abiLmsSign`, `ABI.lean`) | tag, seed, acct, idx, h, q, msg | status byte ‖ signature. Status 0 = ok, followed by the RFC 8554 signature; 1 = self-verify failed; 2 = q ≥ 2^h; 3 = h ∉ {5, 10} or the seed is not 64 bytes |
 | `wallet_pq_lms_verify` (`abiLmsVerify`, `ABI.lean`) | pub, msg, sig | 1 byte: 1 = valid under all 20 RFC SHA-256 N32 sets (`verifyBytes`), 0 = invalid or undecodable |
 | `wallet_pq_slh_verify` (`abiSlhVerify`, `SlhABI.lean`) | pub, sig, msg | 1 byte: 1 = valid, 0 = invalid or undecodable |
-| `wallet_pq_pqk_msg` (`abiPqkMsg`, `ABI.lean`) | sig-hash (40 B) | the 56-byte per-input message, or the empty array |
+| `wallet_pq_pqk_msg` (`abiPqkMsg`, `PqkMsgABI.lean`) | sig-hash (40 B) | the 56-byte per-input message, or the empty array |
 | `wallet_pq_pqk_digests` (`abiPqkDigests`, `ABI.lean`) | LMS pk (56 B), SLH pk (32 B) | 160 bytes (Part II §2.7), or the empty array (does not check whitelist or MA-1) |
 
 **Hardened Nockchain production exports (`HardenedABI.lean`, pinned KDF tag `"nockchain-pq-v1"`, unified `(pub, sig, msg)` order, MA-1 & whitelist enforced):**
