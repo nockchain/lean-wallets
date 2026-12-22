@@ -6,7 +6,7 @@
   so the ABI is called on the RAW message m (the OR lock's msg₂ = 0x00 ‖ 0x00 ‖ m is built inside verifyPure).
   The imports exclude Wallet.PQ.Hash.Tip5Canon (its Fintype instance OOMs a compiled exe at startup).
 -/
-import Wallet.PQ.ABI.ABI
+import Wallet.PQ.ABI.ABICore
 import HashSig.SLHDSA.External
 import HashSig.SLHDSA.Concrete.Codec
 set_option autoImplicit false
