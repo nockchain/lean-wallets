@@ -832,7 +832,10 @@ Equivalently, `pack(unpack(len, dat)) = (len, dat)` and `len = E`.
 The Lean library exports six original functions in `Wallet.PQ.ABI` (five in `ABI.lean` plus `wallet_pq_slh_verify` in `SlhABI.lean`) and nine hardened Nockchain production exports in `Wallet.PQ.ABI` (`HardenedABI.lean`) over byte arrays (`ByteArray`; integers as `UInt32`, heights/flags as `UInt8`).
 These are Lean 4 `@[export]` functions: their arguments and results are Lean `ByteArray` objects, not raw C pointers
 with lengths. A caller (C or Rust) needs a shim that builds and reads Lean `ByteArray` objects, and the Lean runtime
-must be initialised before the first call.
+must be initialised before the first call. `packages/pq/lakefile.toml` does not yet ship a standalone
+`libwallet_pq` archive target, C header, or FFI shim, and `HardenedABI` links transitive Mathlib/VCVio/HashSig
+objects; compiled executables must exclude `Wallet.PQ.Hash.Tip5Canon` (whose `Fintype CDigest` instance OOMs at startup;
+checked by `python3 scripts/check-abi-closure.py`).
 
 **Warning: legacy argument order.** Legacy `wallet_pq_lms_verify` takes `(pub, msg, sig)`, whereas `wallet_pq_slh_verify` and all hardened verification exports (`wallet_pq_lms_verify_bip`, `wallet_pq_or_verify`) use unified `(pub, sig, msg)` order. Production callers should use the hardened Nockchain exports alongside `wallet_pq_slh_verify` and `wallet_pq_pqk_msg`.
 

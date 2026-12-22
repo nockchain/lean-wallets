@@ -162,6 +162,7 @@ Reviewers should inspect **Part I §4** (*Limits and non-claims*), **Part II §7
 - **Category-1 ceiling & Tip5 trust (Part II).** Overall PQ lock security is bounded by the weaker branch (SLH-DSA-SHA2-128s, NIST Category 1). Public-key hashes, lock root, first-name, and `sig-hash` additionally depend on Tip5 resistance (A15).
 - **Stateful LMS discipline & permanent restore lock (Part II).** `sig-hash` is computed per input (`H5` allows 32 spent inputs per key; `H10` allows 1,024). Reusing a leaf on distinct bytes violates `LeafDistinct` / A7–A8 and breaks LMS unforgeability; restoring from seed permanently locks the LMS branch and requires spending via SLH-DSA to sweep into a fresh mnemonic.
 - **Part II ABI cautions.** Production callers should use the hardened Nockchain exports in [`HardenedABI.lean`](packages/pq/Wallet/PQ/ABI/HardenedABI.lean) (`wallet_pq_lms_verify_bip`, `wallet_pq_or_verify`, `wallet_pq_slot_usable_nock`, `wallet_pq_next_usable_idx_nock`, `wallet_pq_keygen_nock`, `wallet_pq_pqk_digests_nock`, `wallet_pq_lms_sign_nock`, `wallet_pq_lms_sign_pqk_nock`, `wallet_pq_pqk_tx_msg`) alongside `wallet_pq_slh_verify` and `wallet_pq_pqk_msg`. Legacy exports in [`ABI.lean`](packages/pq/Wallet/PQ/ABI/ABI.lean) (`wallet_pq_lms_verify(pub, msg, sig)`, `wallet_pq_lms_sign`) remain only for backwards compatibility and do not enforce the MA-1 whitelist or unified `(pub, sig, msg)` argument order. SLH-DSA signing is not exported by Lean (A17).
+- **C ABI packaging & startup OOM guard (Part II).** No standalone `libwallet_pq` static/shared library target, C header, or C/Rust `ByteArray` FFI shim ships in [`packages/pq/lakefile.toml`](packages/pq/lakefile.toml) yet, and `HardenedABI`'s import closure still pulls transitive Mathlib/VCVio/HashSig modules into native links. Compiled executables importing ABI modules **must not** transitively import `Wallet.PQ.Hash.Tip5Canon` (its `Fintype CDigest` instance OOMs at startup); verify with `python3 scripts/check-abi-closure.py`.
 - **Cheetah v1 deterministic-nonce cap (Part I).** Non-uniform reduction `trunc(Tip5(pk, m, sk)) mod n` (`3p` vs. `2p` preimages, total variation `< 0.037`) imposes a per-key signing cap on what the v1 proof implies: `0.527` bits lost per signature via max-ratio (`ρ ≈ 1.441`; floor reaches `1` at `qS = 362` for `qH = 2⁶⁴`), improved to `0.0249` bits per signature via Rényi divergence (`R₂ ≈ 1.0174`; kernel-checked squared-bound floor `< 1` up to `qS = 7,650` for `qH ≤ 2⁶⁴`). The opt-in v2 two-digest nonce removes this factor (not wire-identical to v1).
 - **Per-spend authorization & constant-time boundary (Part I).** Signatures authorize a single spend's `(seeds, fee)`, not the enclosing transaction; transaction verification is relative to a supplied `TxCtx`. Kernel proofs on `ctSign` establish *functional equality only*: side-channel claims rest exclusively on scoped, external `dudect` and `valgrind` harness runs.
 - **Unshipped external evidence.** Harnesses produced outside Lean (the Hoon engine, independent Rust/Python/C/C++ differential tools, `Wallet.PQ.ABI.Kat`, Part I's closure scan, `dudect`, and `valgrind`) are not bundled here; only their fixed vector tables and Lean `#guard` / compiled `slh_kat` checks run locally. Official NIST FIPS 205 ACVP `SLH-DSA-SHA2-128s` pure empty-context vectors (`tcId=159`, `471`, `266`) and cross-key negative vectors run in compiled `lake exe slh_kat` ([`SlhKat.lean`](packages/pq/Wallet/PQ/ABI/SlhKat.lean)).
@@ -186,9 +187,11 @@ Reviewers should inspect **Part I §4** (*Limits and non-claims*), **Part II §7
 │   ├── rows-pq/              # 43 committed `#print axioms` logs (968 lines)
 │   ├── rows-cheetah/         # 60 committed `#print axioms` logs (804 lines)
 │   └── selftest/             # 21 negative/positive mutation fixtures for check-map.py
-└── packages/
-    ├── pq/                   # Part II — LMS + SLH-DSA-SHA2-128s spending lock (Lean v4.35.0)
-    └── cheetah/              # Part I  — Cheetah Schnorr wallet & tx verifier (Lean v4.35.0)
+├── packages/
+│   ├── pq/                   # Part II — LMS + SLH-DSA-SHA2-128s spending lock (Lean v4.35.0)
+│   └── cheetah/              # Part I  — Cheetah Schnorr wallet & tx verifier (Lean v4.35.0)
+└── scripts/
+    └── check-abi-closure.py  # Static import-closure & Tip5Canon OOM guard for HardenedABI / SlhKat
 ```
 
 ---
@@ -203,6 +206,7 @@ Using Python 3 (standard library only) from the repository root, verify both the
 python3 map/check-map.py --part 2 doc/CAMERA-READY.md map/theorem-map-pq.tsv map/rows-pq --src packages/pq
 python3 map/check-map.py --part 1 doc/CAMERA-READY.md map/theorem-map-cheetah.tsv map/rows-cheetah --src packages/cheetah
 python3 map/check-map.py --selftest
+python3 scripts/check-abi-closure.py
 ```
 
 Both map checks exit `0` with `check-map: OK`, and the self-test finishes with `selftest: 21 cases, 0 not caught`. *(Informational `WARN R4` lines (`warn=689` in Part II and `warn=9` in Part I) flag non-theorem definitions and unindexed helper rows that emit `#print axioms` output and are expected, not errors.)*
