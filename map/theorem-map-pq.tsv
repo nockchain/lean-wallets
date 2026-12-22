@@ -209,6 +209,7 @@ Wallet.PQ.ABI.abiSlotUsableNock_eq	kernel	Quot.sound, propext	ABI_OrByteTieAxiom
 Wallet.PQ.ABI.abiSlotUsableNock_bad_seed	kernel	Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
 Wallet.PQ.ABI.abiNextUsableIdxNock_some	kernel	Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
 Wallet.PQ.ABI.abiNextUsableIdxNock_none	kernel	Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
+Wallet.PQ.ABI.abiNextUsableIdxNock_bad_fuel	kernel	Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
 Wallet.PQ.ABI.abiNextUsableIdxNock_bad_seed	kernel	Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
 Wallet.PQ.ABI.abiKeygenNock_eq	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)
 Wallet.PQ.ABI.abiKeygenNock_refuse_ma1	kernel	Classical.choice, Quot.sound, propext	ABI_OrByteTieAxioms	2.8 Exported functions (ABI)

@@ -2,8 +2,8 @@
   Wallet.PQ.ABI.OrByteTie: kernel-checked proofs for:
   1. Hardened production ABI exports (`wallet_pq_lms_verify_bip`, `wallet_pq_slot_usable_nock`,
      `wallet_pq_next_usable_idx_nock`, `wallet_pq_keygen_nock`, `wallet_pq_pqk_digests_nock`,
-     `wallet_pq_lms_sign_nock`, `wallet_pq_lms_sign_pqk_nock`, `wallet_pq_pqk_tx_msg`,
-     `wallet_pq_or_verify`),
+     `wallet_pq_lms_sign_pqk_nock`, `wallet_pq_pqk_tx_msg`, `wallet_pq_or_verify`) and internal
+     helper `abiLmsSignNock`,
   2. Composed byte-level and lock-root-bound OR-lock characterizations
      (`verifyOrBytes_iff`, `verifyOrBytes_iff_decoded`, `verifyOrLockBytes_iff`),
   3. Canonical `pq-bytes` (`pack7` / `unpack7` / `unpack7Canonical`) bijection and canonicality predicate (`pqBytesCanon`),
@@ -55,18 +55,26 @@ theorem abiSlotUsableNock_bad_seed (seed : ByteArray) (acct idx : UInt32) (hs : 
   simp [hs]
 
 theorem abiNextUsableIdxNock_some (seed : ByteArray) (acct idx fuel : UInt32) (i : Nat)
-    (hs : seed.size = 64)
+    (hs : seed.size = 64) (hf0 : fuel ≠ 0) (hfMax : ¬ maxSlotFuel < fuel)
     (h : nextUsableIdx tagNockchain seed.data.toList acct.toNat idx.toNat fuel.toNat = some i) :
     abiNextUsableIdxNock seed acct idx fuel = ofList (0 :: u32str i) := by
   unfold abiNextUsableIdxNock nextUsableIdxNockImpl
-  simp [hs, h]
+  have hbad : ¬ (fuel = 0 ∨ maxSlotFuel < fuel) := by intro h0; cases h0 with | inl a => exact hf0 a | inr b => exact hfMax b
+  simp only [hs, ne_eq, not_true_eq_false, ↓reduceIte, hbad, nextUsableIdxWithRoot_eq, h]
 
 theorem abiNextUsableIdxNock_none (seed : ByteArray) (acct idx fuel : UInt32)
-    (hs : seed.size = 64)
+    (hs : seed.size = 64) (hf0 : fuel ≠ 0) (hfMax : ¬ maxSlotFuel < fuel)
     (h : nextUsableIdx tagNockchain seed.data.toList acct.toNat idx.toNat fuel.toNat = none) :
     abiNextUsableIdxNock seed acct idx fuel = ofList [4] := by
   unfold abiNextUsableIdxNock nextUsableIdxNockImpl
-  simp [hs, h]
+  have hbad : ¬ (fuel = 0 ∨ maxSlotFuel < fuel) := by intro h0; cases h0 with | inl a => exact hf0 a | inr b => exact hfMax b
+  simp only [hs, ne_eq, not_true_eq_false, ↓reduceIte, hbad, nextUsableIdxWithRoot_eq, h]
+
+theorem abiNextUsableIdxNock_bad_fuel (seed : ByteArray) (acct idx fuel : UInt32)
+    (hs : seed.size = 64) (hf : fuel = 0 ∨ maxSlotFuel < fuel) :
+    abiNextUsableIdxNock seed acct idx fuel = ofList [7] := by
+  unfold abiNextUsableIdxNock nextUsableIdxNockImpl
+  simp [hs, hf]
 
 theorem abiNextUsableIdxNock_bad_seed (seed : ByteArray) (acct idx fuel : UInt32)
     (hs : seed.size ≠ 64) :

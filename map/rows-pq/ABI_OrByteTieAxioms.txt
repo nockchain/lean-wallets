@@ -11,6 +11,7 @@
 'Wallet.PQ.ABI.abiLmsVerifyBip' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Wallet.PQ.ABI.slotUsableNockImpl' depends on axioms: [propext, Quot.sound]
 'Wallet.PQ.ABI.abiSlotUsableNock' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.ABI.maxSlotFuel' does not depend on any axioms
 'Wallet.PQ.ABI.nextUsableIdxNockImpl' depends on axioms: [propext, Quot.sound]
 'Wallet.PQ.ABI.abiNextUsableIdxNock' depends on axioms: [propext, Quot.sound]
 'Wallet.PQ.ABI.keygenNockImpl' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -33,6 +34,7 @@
 'Wallet.PQ.ABI.abiSlotUsableNock_bad_seed' depends on axioms: [propext, Quot.sound]
 'Wallet.PQ.ABI.abiNextUsableIdxNock_some' depends on axioms: [propext, Quot.sound]
 'Wallet.PQ.ABI.abiNextUsableIdxNock_none' depends on axioms: [propext, Quot.sound]
+'Wallet.PQ.ABI.abiNextUsableIdxNock_bad_fuel' depends on axioms: [propext, Quot.sound]
 'Wallet.PQ.ABI.abiNextUsableIdxNock_bad_seed' depends on axioms: [propext, Quot.sound]
 'Wallet.PQ.ABI.abiKeygenNock_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Wallet.PQ.ABI.abiKeygenNock_refuse_ma1' depends on axioms: [propext, Classical.choice, Quot.sound]

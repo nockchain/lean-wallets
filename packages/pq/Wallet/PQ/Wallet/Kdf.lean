@@ -57,6 +57,32 @@ def nextUsableIdx (tag seed : List UInt8) (acct idx : Nat) : Nat → Option Nat
     else if slotUsable tag seed acct idx then some idx
     else nextUsableIdx tag seed acct (idx + 1) fuel
 
+/-- Slot usability check with precomputed `pq_root` (avoids recomputing `pqRoot` on every slot). -/
+def slotUsableWithRoot (root : List UInt8) (acct idx : Nat) : Bool :=
+  !ma1RejectW (slhPkSeed (hmacSha512 root (tcSlh128s ++ toBE 4 acct ++ toBE 4 idx)))
+
+/-- First usable index ≥ idx with precomputed `pq_root`, searching at most `fuel` slots. -/
+def nextUsableIdxWithRoot (root : List UInt8) (acct idx : Nat) : Nat → Option Nat
+  | 0 => none
+  | fuel + 1 =>
+    if 2 ^ 32 ≤ idx then none
+    else if slotUsableWithRoot root acct idx then some idx
+    else nextUsableIdxWithRoot root acct (idx + 1) fuel
+
+theorem slotUsableWithRoot_eq (tag seed : List UInt8) (acct idx : Nat) :
+    slotUsableWithRoot (pqRoot tag seed) acct idx = slotUsable tag seed acct idx := rfl
+
+theorem nextUsableIdxWithRoot_eq (tag seed : List UInt8) (acct : Nat) :
+    ∀ (fuel idx : Nat),
+      nextUsableIdxWithRoot (pqRoot tag seed) acct idx fuel = nextUsableIdx tag seed acct idx fuel := by
+  intro fuel
+  induction fuel with
+  | zero => intro idx; rfl
+  | succ fuel ih =>
+    intro idx
+    unfold nextUsableIdxWithRoot nextUsableIdx
+    rw [slotUsableWithRoot_eq, ih]
+
 theorem tc_lengths : tcLmsH5W4.length = 8 ∧ tcLmsH10W4.length = 8 ∧ tcSlh128s.length = 8 := by
   refine ⟨rfl, rfl, ?_⟩
   simp [tcSlh128s, String.toUTF8]
