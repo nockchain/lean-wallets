@@ -10,9 +10,9 @@
                                                                (status 4 = MA-1 rejected slot, 3 = bad h/seed, 2 = q ≥ 2^h, 1 = self-verify, 0 = ok).
     wallet_pq_lms_sign_pqk_nock(seed64, acct, idx, h, q, isTxWide, sighash40)
                                                              = status ‖ RFC sig; strict production Nockchain `%pqk` signer validating mode
-                                                               (`isTxWide ∈ {0, 1}`, status 6 otherwise) AND canonical 40-byte Tip5 sighash
-                                                               (status 5 on bad length or limb ≥ P) BEFORE burning an LMS leaf.
-    wallet_pq_pqk_tx_msg(txSighash40)                        = 56 bytes (= txSighash40 ‖ "nockchain-pqk-t1"), or empty on non-canonical/bad length.
+                                                               (`isTxWide ∈ {0, 1}`, status 6 otherwise; `isTxWide = 1` reserved pending §4 consensus spec)
+                                                               AND canonical 40-byte Tip5 sighash (status 5 on bad length or limb ≥ P) BEFORE burning an LMS leaf.
+    wallet_pq_pqk_tx_msg(txSighash40)                        = 56 bytes (= txSighash40 ‖ "nockchain-pqk-t1"), or empty on non-canonical/bad length (reserved; not yet in §4 consensus rules).
     wallet_pq_or_verify(branch, pub, sig, msg)               = 1 byte: composed OR-lock verifier (branch 0 = verifyBip, branch 1 = slhVerifyBytes, else 0).
   Import closure excludes Wallet.PQ.Hash.Tip5Canon and all Wallet.PQ.Kat.* modules (safe for production C ABI).
 -/
@@ -114,7 +114,9 @@ def signNockImpl (seed : ByteArray) (acct idx : UInt32) (h : UInt8) (q : UInt32)
 def abiLmsSignNock (seed : ByteArray) (acct idx : UInt32) (h : UInt8) (q : UInt32) (msg : ByteArray) : ByteArray :=
   signNockImpl seed acct idx h q msg
 
-/-- Canonical 56-byte tx-wide `%tx` signing message `encode40(txSighash) ‖ "nockchain-pqk-t1"`. -/
+/-- Canonical 56-byte tx-wide `%tx` signing message `encode40(txSighash) ‖ "nockchain-pqk-t1"`.
+    RESERVED: no consensus spend rule in Part II §4 defines `tx-sighash` deduplication yet;
+    production `%2` wallets must use per-input `wallet_pq_pqk_msg` (`isTxWide = 0`) until activated. -/
 def pqkTxMsgImpl (txSighash : ByteArray) : ByteArray :=
   if txSighash.size ≠ 40 then ByteArray.empty
   else if canon5 txSighash = false then ByteArray.empty
@@ -126,8 +128,8 @@ def abiPqkTxMsg (txSighash : ByteArray) : ByteArray :=
 
 /-- Safe production Nockchain `%pqk` LMS signer: strictly enforces `isTxWide ∈ {0, 1}` (status 6 on any
     other value) AND validates the 40-byte canonical Tip5 sighash (status 5 on bad length or limb ≥ P)
-    BEFORE signing `pqkMsg` (`isTxWide = 0`) or `pqkTxMsg` (`isTxWide = 1`), eliminating both
-    silent empty-message and fail-open mode leaf-burn footguns. -/
+    BEFORE signing `pqkMsg` (`isTxWide = 0`, per-input) or `pqkTxMsg` (`isTxWide = 1`, reserved pending
+    consensus §4 specification), eliminating silent empty-message and fail-open mode leaf-burn footguns. -/
 def signPqkNockImpl (seed : ByteArray) (acct idx : UInt32) (h : UInt8) (q : UInt32)
     (isTxWide : UInt8) (sighash40 : ByteArray) : ByteArray :=
   if isTxWide = 0 then
