@@ -1,0 +1,73 @@
+name: Verify Lean Wallets (Maps + Part II PQ)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  audit-maps:
+    name: Theorem maps & source escape-hatch scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check Part II and Part I theorem maps + selftest
+        run: |
+          set -euo pipefail
+          python3 map/check-map.py --part 2 doc/CAMERA-READY.md map/theorem-map-pq.tsv map/rows-pq --src packages/pq
+          python3 map/check-map.py --part 1 doc/CAMERA-READY.md map/theorem-map-cheetah.tsv map/rows-cheetah --src packages/cheetah
+          python3 map/check-map.py --selftest
+
+      - name: Scan Lean sources for escape hatches (and run scanner unit tests)
+        run: |
+          set -euo pipefail
+          python3 -m unittest -v scripts/test_check_escape_hatches.py
+          python3 scripts/check-escape-hatches.py packages
+
+  verify-pq:
+    name: Build Part II proofs + KATs, re-extract axioms, run slh_kat
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch Mathlib cache and build PqWallet, PqWalletAxioms, and PqWalletKat
+        working-directory: packages/pq
+        run: |
+          set -euo pipefail
+          lake exe cache get
+          lake build PqWallet PqWalletAxioms PqWalletKat
+
+      - name: Re-extract #print axioms rows and two-sided diff against map/rows-pq
+        working-directory: packages/pq
+        run: |
+          set -euo pipefail
+          ROWS_DIR=$(mktemp -d)
+          trap 'rm -rf "$ROWS_DIR"' EXIT
+          for m in $(sed -n 's/^import //p' PqWalletAxioms.lean | tr . /); do
+            s=$(echo "${m#Wallet/PQ/}" | tr / _)
+            lake env lean "$m.lean" 2>&1 | python3 ../../map/extract-rows.py > "$ROWS_DIR/$s.txt"
+          done
+          diff -u <(cd "$ROWS_DIR" && ls -1 *.txt | sort) <(cd ../../map/rows-pq && ls -1 *.txt | sort)
+          for f in "$ROWS_DIR"/*.txt; do
+            diff -u <(sort "$f") <(sort "../../map/rows-pq/$(basename "$f")")
+          done
+          python3 ../../map/check-map.py --part 2 ../../doc/CAMERA-READY.md ../../map/theorem-map-pq.tsv "$ROWS_DIR" --src .
+
+      - name: Build and run NIST ACVP & hardened ABI KAT suite (slh_kat)
+        working-directory: packages/pq
+        run: |
+          set -euo pipefail
+          lake exe slh_kat

@@ -2,8 +2,8 @@
 """Check the theorem map against the spec and a gate log of `#print axioms` rows.
 
 Usage:
-  check-map.py SPEC.md MAP.tsv ROWS_DIR [--src LEAN_DIR]   check; exit 1 on any FAIL
-  check-map.py --part 1|2 doc/CAMERA-READY.md MAP.tsv ROWS_DIR [--src LEAN_DIR]   the same, on Part I or II of the document
+  check-map.py [--strict-theorems] SPEC.md MAP.tsv ROWS_DIR [--src LEAN_DIR]   check; exit 1 on any FAIL
+  check-map.py [--strict-theorems] --part 1|2 doc/CAMERA-READY.md MAP.tsv ROWS_DIR [--src LEAN_DIR]   the same, on Part I or II of the document
   check-map.py --selftest                    run the mutation fixtures in map/selftest/; each must FAIL its check
 
 ROWS_DIR holds one text file per Axioms module, as printed by `lake env lean <file>`. Every non-empty line must be
@@ -149,10 +149,10 @@ def tokens(text):
 
 
 def lean_decls(src):
-    """Fully qualified names of the declarations in the Lean sources (namespace blocks tracked), and every module name."""
-    decls, mods = set(), set()
-    pat = re.compile(r"^\s*(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable |partial |unsafe )*"
-                     r"(?:def|theorem|lemma|abbrev|structure|inductive|class|instance|opaque|axiom)\s+([^\s:({\[]+)")
+    """Fully qualified names of the declarations in the Lean sources (namespace blocks tracked), theorem/lemma names, and every module name."""
+    decls, thms, mods = set(), set(), set()
+    pat = re.compile(r"^\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|partial|unsafe|local|scoped|public)\s+)*"
+                     r"(def|theorem|lemma|abbrev|structure|inductive|class|instance|opaque|axiom)\s+([^\s:({\[]+)")
     ns_open = re.compile(r"^\s*namespace\s+(\S+)")
     sec_open = re.compile(r"^\s*(?:noncomputable\s+)?section\b\s*(\S*)")
     end = re.compile(r"^\s*end\b\s*(\S*)")
@@ -178,13 +178,16 @@ def lean_decls(src):
                 continue
             m = pat.match(line)
             if m:
-                name = m.group(1)
+                kind, name = m.group(1), m.group(2)
                 if name.startswith("_root_."):
-                    decls.add(name[len("_root_."):])
-                    continue
-                ns = [c for e in stack if e for c in e]
-                decls.add(".".join(ns + [name]))
-    return decls, mods
+                    fq = name[len("_root_."):]
+                else:
+                    ns = [c for e in stack if e for c in e]
+                    fq = ".".join(ns + [name])
+                decls.add(fq)
+                if kind in ("theorem", "lemma"):
+                    thms.add(fq)
+    return decls, thms, mods
 
 
 def resolve(tok, idx):
@@ -202,9 +205,9 @@ def cited_names(toks, idx):
     return out
 
 
-def check(spec, mapf, rowsd, src=None):
+def check(spec, mapf, rowsd, src=None, strict_theorems=False):
     rows, where = read_rows(rowsd)
-    decls, mods = lean_decls(src) if src else (None, None)
+    decls, thms, mods = lean_decls(src) if src else (None, set(), None)
     bad = [(n, a) for n, a in rows.items() if not a <= STD]
     for n, a in bad:
         fail(f"R1 non-standard axioms {n}: {sorted(a - STD)}")
@@ -277,7 +280,8 @@ def check(spec, mapf, rowsd, src=None):
                     continue
                 known = (tok in rows or (decls is not None and (tok in decls or tok in mods))
                          or any(n.startswith(tok + ".") for n in idx))  # a namespace of claim-index names
-                if known and not THM_SUFFIX.search(tok):
+                is_thm = bool(THM_SUFFIX.search(tok)) or (strict_theorems and tok in thms)
+                if known and not is_thm:
                     warns += 1
                     print(f"WARN R4 qualified definition/module, no claim-index entry: {tok} (in {h!r})")
                 else:
@@ -288,7 +292,10 @@ def check(spec, mapf, rowsd, src=None):
             if "." in tok:
                 tok = tok.split(".")[-1]
             if tok in rowlast:
-                if THM_SUFFIX.search(tok):
+                is_thm_unqual = bool(THM_SUFFIX.search(tok)) or (
+                    strict_theorems and any(full in thms for full in rowlast[tok])
+                )
+                if is_thm_unqual:
                     fail(f"R4 theorem-like name with a row but no claim-index entry: {tok} (in {h!r})")
                 else:
                     warns += 1
@@ -310,7 +317,13 @@ def selftest():
         want = (c / "EXPECT").read_text().strip()
         FAILS.clear()
         print(f"== selftest {c.name}: expect {want}")
-        check(c / "spec.md", c / "map.tsv", c / "rows", src=(c / "src") if (c / "src").is_dir() else None)
+        check(
+            c / "spec.md",
+            c / "map.tsv",
+            c / "rows",
+            src=(c / "src") if (c / "src").is_dir() else None,
+            strict_theorems=(c / "STRICT").exists(),
+        )
         ok = (not FAILS) if want == "OK" else any(f.startswith(want) for f in FAILS)
         print(f"== {c.name}: {'ok' if ok else 'NOT CAUGHT'}")
         missed += 0 if ok else 1
@@ -332,17 +345,29 @@ def main():
         k = args.index("--src")
         src = args[k + 1]
         del args[k:k + 2]
+    strict_theorems = False
+    if "--strict-theorems" in args:
+        args.remove("--strict-theorems")
+        strict_theorems = True
+    if strict_theorems and not src:
+        sys.exit("error: --strict-theorems requires --src")
     if len(args) != 3:
         sys.exit(__doc__)
-    if part:
-        import tempfile
-        tf = tempfile.NamedTemporaryFile("w", suffix=".md", delete=False)
-        tf.write(part_text(args[0], part))
-        tf.close()
-        args[0] = tf.name
-    check(*args, src=src)
-    print("check-map: " + ("OK" if not FAILS else f"{len(FAILS)} FAIL"))
-    sys.exit(1 if FAILS else 0)
+    tmp_path = None
+    try:
+        if part:
+            import tempfile
+            extracted = part_text(args[0], part)
+            with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as tf:
+                tmp_path = tf.name
+                tf.write(extracted)
+            args[0] = tmp_path
+        check(*args, src=src, strict_theorems=strict_theorems)
+        print("check-map: " + ("OK" if not FAILS else f"{len(FAILS)} FAIL"))
+        sys.exit(1 if FAILS else 0)
+    finally:
+        if tmp_path:
+            Path(tmp_path).unlink(missing_ok=True)
 
 
 if __name__ == "__main__":
